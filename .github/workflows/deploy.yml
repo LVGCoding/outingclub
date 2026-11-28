@@ -1,0 +1,102 @@
+name: Build and deploy
+
+# On every push to main: build the site and commit the result to the `deploy`
+# branch, which cPanel's Git Version Control checks out. If the optional cPanel
+# API settings are configured, also tell cPanel to pull and deploy it.
+# See DEPLOY.md ("Automatic deploys").
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+        env:
+          # Placeholders only satisfy SvelteKit's build-time check. They are not
+          # baked into the output; real values come from Application Manager.
+          ORIGIN: http://localhost
+          BETTER_AUTH_SECRET: build-placeholder
+          DATABASE_URL: file:${{ runner.temp }}/build-placeholder.db
+
+      - name: Commit build to the deploy branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          WT="$RUNNER_TEMP/deploy-branch"
+          if git fetch --depth=1 origin deploy 2>/dev/null; then
+            git worktree add -B deploy "$WT" FETCH_HEAD
+          else
+            git worktree add --detach "$WT"
+            git -C "$WT" checkout --orphan deploy
+          fi
+
+          # Replace everything except .git with the fresh build.
+          find "$WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R build app.js package.json patches deploy .cpanel.yml "$WT/"
+
+          cd "$WT"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Build unchanged; nothing to deploy."
+            echo "CHANGED=false" >> "$GITHUB_ENV"
+          else
+            git commit -q -m "Build of ${GITHUB_SHA::7}: $(git -C "$GITHUB_WORKSPACE" log -1 --format=%s)"
+            git push origin deploy
+            echo "CHANGED=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Tell cPanel to pull and deploy
+        if: env.CHANGED == 'true'
+        env:
+          CPANEL_HOST: ${{ vars.CPANEL_HOST }}
+          CPANEL_USER: ${{ vars.CPANEL_USER }}
+          CPANEL_REPO_PATH: ${{ vars.CPANEL_REPO_PATH }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CPANEL_TOKEN" ] || [ -z "$CPANEL_HOST" ] || [ -z "$CPANEL_USER" ] || [ -z "$CPANEL_REPO_PATH" ]; then
+            echo "cPanel API not configured. In cPanel > Git Version Control: Update from Remote, then Deploy HEAD Commit."
+            exit 0
+          fi
+          api() {
+            curl -fsS --get --max-time 120 \
+              -H "Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN" \
+              "https://$CPANEL_HOST/execute/$1" "${@:2}"
+          }
+          echo "Pulling deploy branch on cPanel..."
+          api VersionControl/update \
+            --data-urlencode "repository_root=$CPANEL_REPO_PATH" \
+            --data-urlencode "branch=deploy" > pull.json
+          jq -e '.status == 1' pull.json > /dev/null || { jq . pull.json; exit 1; }
+
+          echo "Deploying..."
+          api VersionControlDeployment/create \
+            --data-urlencode "repository_root=$CPANEL_REPO_PATH" > deploy.json
+          jq -e '.status == 1' deploy.json > /dev/null || { jq . deploy.json; exit 1; }
+          echo "Deploy started. Check ~/outingclub-deploy.log on the server for details."

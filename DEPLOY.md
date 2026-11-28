@@ -80,18 +80,62 @@ exclusion near the top, like the existing `nodetest` one:
 > sub-path like `/new` would need SvelteKit's `paths.base` set and is only
 > suitable for a quick smoke test.
 
-## Redeploying
+## Automatic deploys (git push)
 
-1. `bun run db:push` locally if the schema changed, **and apply the same change to
-   the server's database** (download `outingclub-data/local.db`, run
-   `DATABASE_URL=file:./downloaded.db bun run db:push`, upload it back while the
-   app is stopped). Do not overwrite the server DB with your local one, or you'll
-   lose real sign-ups and users.
-2. `bun run build`
-3. Replace `build/` (and `package.json`/`patches/` if dependencies changed) in
-   `/home/outing/outingclub/`. Never touch `outingclub-data/`.
-4. If dependencies changed: **Ensure Dependencies**.
-5. **Restart** in Application Manager.
+Pushing to `main` on GitHub runs `.github/workflows/deploy.yml`, which builds the
+site and commits only the built files (`app.js`, `build/`, `package.json`,
+`patches/`, `deploy/`, `.cpanel.yml`) to a separate **`deploy`** branch. cPanel
+checks out that branch and runs `.cpanel.yml`, which runs `deploy/cpanel-deploy.sh` to:
+
+- copy the build into `~/outingclub/` (the Application Manager folder)
+- run `npm install` only when `package.json` changed
+- restart the app (`tmp/restart.txt`)
+- log everything to `~/outingclub-deploy.log` (open it in File Manager)
+
+It never touches `~/outingclub-data/`.
+
+### One-time setup
+
+1. **Push this repo to GitHub** (including `.github/`, `.cpanel.yml`, `deploy/`).
+   Check the **Actions** tab: the first "Build and deploy" run creates the
+   `deploy` branch.
+2. **cPanel → Git Version Control → Manage** the repository:
+   - **Repository Path** must be its own folder, e.g. `/home/outing/repositories/outingclub`,
+     **not** `/home/outing/outingclub` (that's the app folder the deploy copies into).
+     If you used the app folder, delete and re-create the repository entry in Git
+     Version Control (this doesn't delete files) at a new path.
+   - **Checked-Out Branch:** `deploy`
+3. **Pull or Deploy tab → Update from Remote**, then **Deploy HEAD Commit**.
+   Open `~/outingclub-deploy.log` to check it worked. It also lists the Node.js
+   versions installed on the server.
+4. Register the app in Application Manager (see "First deploy" above, step 5)
+   if you haven't yet, pointing at `outingclub`.
+
+After that, each push to `main` needs only two clicks in cPanel:
+**Update from Remote** → **Deploy HEAD Commit**.
+
+### Optional: fully automatic (no clicks)
+
+If your account has **cPanel → Security → Manage API Tokens**:
+
+1. Create a token (e.g. `github-deploy`).
+2. In GitHub → repo **Settings → Secrets and variables → Actions**:
+   - Secret `CPANEL_TOKEN`: the token
+   - Variable `CPANEL_HOST`: `cpanel.union.rpi.edu`
+   - Variable `CPANEL_USER`: `outing`
+   - Variable `CPANEL_REPO_PATH`: the Repository Path from step 2
+
+The workflow then tells cPanel to pull and deploy after every push. If the
+"Tell cPanel" step fails (e.g. the university blocks GitHub from reaching
+cPanel), deploys still work with the two clicks above.
+
+### Database schema changes are NOT automatic
+
+If you change `src/lib/server/db/schema.ts`, update the server's database by
+hand **before** pushing: download `outingclub-data/local.db`, run
+`DATABASE_URL=file:./downloaded.db bun run db:push`, and upload it back while the
+app is stopped. Never overwrite the server DB with your local one, or you'll lose
+real sign-ups and users.
 
 ## Running the production build locally
 

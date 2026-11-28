@@ -1,0 +1,7 @@
+---
+# cPanel Git Version Control deployment (Deploy HEAD Commit).
+# Only meaningful on the `deploy` branch, which GitHub Actions builds from main.
+# Output is logged to ~/outingclub-deploy.log. See DEPLOY.md.
+deployment:
+  tasks:
+    - /bin/bash deploy/cpanel-deploy.sh
