@@ -47,7 +47,7 @@
 					<Card.Header class="p-0">
 						<Card.Title>{trip.title}: {trip.activity}</Card.Title>
 						<Badge class="bg-blue-600 text-white">{trip.status}</Badge>
-						<Card.Action class="hidden max-w-40 flex-row md:block">
+						<Card.Action class="max-w-40 flex-row">
 							<Button variant="link" href="/manage/trips/{trip.id}">Manage trip</Button>
 							<DropdownMenu.Root>
 								<DropdownMenu.Trigger class={buttonVariants({ variant: 'outline' })}>
@@ -196,7 +196,7 @@
 					<Card.Header class="p-0">
 						<Card.Title>{trip.title}: {trip.activity}</Card.Title>
 						<Badge class="bg-blue-600 text-white">{trip.status}</Badge>
-						<Card.Action class="hidden max-w-40 flex-row md:block">
+						<Card.Action class="hidden max-w-40 flex-row">
 							<Button variant="link" href="/manage/trips/{trip.id}">Manage trip</Button>
 							<DropdownMenu.Root>
 								<DropdownMenu.Trigger class={buttonVariants({ variant: 'outline' })}>
@@ -327,7 +327,7 @@
 					<Card.Header class="p-0">
 						<Card.Title>{trip.title}: {trip.activity}</Card.Title>
 						<Badge class="bg-blue-600 text-white">{trip.status}</Badge>
-						<Card.Action class="hidden max-w-40 flex-row md:block">
+						<Card.Action class="hidden max-w-40 flex-row">
 							<Button variant="link" href="/manage/trips/{trip.id}">Manage trip</Button>
 							<DropdownMenu.Root>
 								<DropdownMenu.Trigger class={buttonVariants({ variant: 'outline' })}>

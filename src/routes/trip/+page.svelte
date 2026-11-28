@@ -17,7 +17,7 @@
 				<Card.Root class="gap-1 rounded-md p-2">
 					<Card.Header class="p-0">
 						<Card.Title>{trip.title}: {trip.activity}</Card.Title>
-						<Card.Action class="hidden max-w-40 md:block">
+						<Card.Action class="max-w-40">
 							<Button class="bg-[#199619bf] text-white hover:bg-[#199619bb]" href="/trip/{trip.id}">
 								Sign Up
 							</Button>
