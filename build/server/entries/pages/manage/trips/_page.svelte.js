@@ -100,7 +100,7 @@ function _page($$renderer, $$props) {
 															if (Card_action) {
 																$$renderer.push("<!--[-->");
 																Card_action($$renderer, {
-																	class: "hidden max-w-40 flex-row md:block",
+																	class: "max-w-40 flex-row",
 																	children: ($$renderer) => {
 																		Button($$renderer, {
 																			variant: "link",
@@ -608,7 +608,7 @@ function _page($$renderer, $$props) {
 															if (Card_action) {
 																$$renderer.push("<!--[-->");
 																Card_action($$renderer, {
-																	class: "hidden max-w-40 flex-row md:block",
+																	class: "hidden max-w-40 flex-row",
 																	children: ($$renderer) => {
 																		Button($$renderer, {
 																			variant: "link",
@@ -1042,7 +1042,7 @@ function _page($$renderer, $$props) {
 															if (Card_action) {
 																$$renderer.push("<!--[-->");
 																Card_action($$renderer, {
-																	class: "hidden max-w-40 flex-row md:block",
+																	class: "hidden max-w-40 flex-row",
 																	children: ($$renderer) => {
 																		Button($$renderer, {
 																			variant: "link",

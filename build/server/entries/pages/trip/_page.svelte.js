@@ -74,7 +74,7 @@ function _page($$renderer, $$props) {
 															if (Card_action) {
 																$$renderer.push("<!--[-->");
 																Card_action($$renderer, {
-																	class: "hidden max-w-40 md:block",
+																	class: "max-w-40",
 																	children: ($$renderer) => {
 																		Button($$renderer, {
 																			class: "bg-[#199619bf] text-white hover:bg-[#199619bb]",
