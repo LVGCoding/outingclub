@@ -39,8 +39,8 @@ return {
 	],
 	remotes: {
 		'76ia1k': __memo(() => import('./chunks/remote-76ia1k.js')),
-		'1elzlzb': __memo(() => import('./chunks/remote-1elzlzb.js')),
-		'1j6td4u': __memo(() => import('./chunks/remote-1j6td4u.js'))
+		'1j6td4u': __memo(() => import('./chunks/remote-1j6td4u.js')),
+		'1elzlzb': __memo(() => import('./chunks/remote-1elzlzb.js'))
 	},
 	routes: [
 		{

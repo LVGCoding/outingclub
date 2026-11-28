@@ -17,9 +17,14 @@ var nodes = [
 	ImageNode,
 	ColumnLayoutNode
 ];
+var sharedDom;
+function getDom() {
+	sharedDom ??= new JSDOM("<!DOCTYPE html><html><body></body></html>");
+	return sharedDom;
+}
 function renderLexical(content) {
 	if (!content) return "";
-	const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>");
+	const dom = getDom();
 	const previousWindow = globalThis.window;
 	const previousDocument = globalThis.document;
 	globalThis.window = dom.window;
