@@ -43,11 +43,12 @@ Keep both folders **outside** `public_html`.
    bun install
    bun run build
    ```
-3. **Upload** to `/home/outing/outingclub/` (zip them, upload with File Manager, extract):
-   - `app.js`
-   - `build/` (whole folder)
-   - `package.json`
-   - `patches/`
+3. **Get the app files into `/home/outing/outingclub/`.** Use "Automatic
+   deploys" below (recommended). To do it by hand instead, upload `app.js`,
+   `build/` and `patches/`, plus a copy of `package.json` **with the
+   `"type": "module"` line removed**, and create `build/package.json` containing
+   `{ "type": "module" }`. Passenger loads `app.js` with `require()`, which fails
+   if `app.js` is an ES module.
 4. **Upload data** to `/home/outing/outingclub-data/` (first deploy only!):
    - `local.db`
    - the `uploads/` folder

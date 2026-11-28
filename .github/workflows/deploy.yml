@@ -58,7 +58,13 @@ jobs:
 
           # Replace everything except .git with the fresh build.
           find "$WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -R build app.js package.json patches deploy .cpanel.yml "$WT/"
+          cp -R build app.js patches deploy .cpanel.yml "$WT/"
+
+          # Passenger loads app.js with require(), so on the server app.js must be
+          # CommonJS: drop "type": "module" from package.json, and mark only build/
+          # as ES modules.
+          jq 'del(.type)' package.json > "$WT/package.json"
+          echo '{ "type": "module" }' > "$WT/build/package.json"
 
           cd "$WT"
           git add -A
