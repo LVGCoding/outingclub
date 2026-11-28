@@ -2,6 +2,7 @@
 	import { attachDraggable } from '@thisux/sveltednd';
 	import { Button } from '../ui/button';
 	import * as Card from '../ui/card';
+	import { PDF_CARD_COLOR } from './cardColors';
 	import { type PageContent } from './Page.svelte';
 	import { GripVertical } from 'lucide-svelte';
 	type Pdf = PageContent & { type: 'pdf' };
@@ -30,7 +31,9 @@
 	{#if editMode}
 		<GripVertical class="drag-handle-item absolute top-1 left-1" />
 	{/if}
-	<div style="border-color: blue;" class="expand flex h-full w-full flex-col border-l-4 p-6">
+	<div
+		style="border-color: {PDF_CARD_COLOR};"
+		class="expand flex h-full w-full flex-col border-l-5 p-6">
 		<Card.Header class="text-2xl">
 			<Card.Title>
 				{#if editMode}

@@ -2,6 +2,7 @@
 	import { attachDraggable } from '@thisux/sveltednd';
 	import Editor from '../textEditor/Editor.svelte';
 	import * as Card from '../ui/card';
+	import { BIO_CARD_COLOR } from './cardColors';
 	import Separator from '../ui/separator/separator.svelte';
 	import { type BioT } from './Page.svelte';
 	import { GripVertical } from 'lucide-svelte';
@@ -30,7 +31,7 @@
 	{#if editMode}
 		<GripVertical class="drag-handle-item absolute top-1 left-1" />
 	{/if}
-	<div style="border-color: royalblue;" class="flex h-full w-full flex-col border-l-5 p-6">
+	<div style="border-color: {BIO_CARD_COLOR};" class="flex h-full w-full flex-col border-l-5 p-6">
 		<Card.Header>
 			<Card.Title>
 				{#if editMode}

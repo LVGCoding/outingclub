@@ -7,9 +7,8 @@ import { mkdir, unlink, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import type { Actions, PageServerLoad } from './$types';
 import { hasPermission } from '#lib/server/auth';
+import { uploadPathFromUrl } from '#lib/server/uploads';
 const FILE_TYPES: FileType[] = ['images', 'backgrounds', 'pdfs', 'goofyImages'];
-
-const STATIC_DIR = path.join(process.cwd(), 'static');
 
 function sanitizeFilename(filename: string): string {
 	const extension = path.extname(filename);
@@ -27,21 +26,6 @@ function sanitizeFilename(filename: string): string {
 
 function isFileType(value: unknown): value is FileType {
 	return typeof value === 'string' && FILE_TYPES.includes(value as FileType);
-}
-
-function staticPathFromUrl(url: string): string {
-	if (!url.startsWith('/')) {
-		throw new Error('Invalid file URL');
-	}
-
-	const relativePath = url.slice(1);
-	const resolved = path.resolve(STATIC_DIR, relativePath);
-
-	if (resolved !== STATIC_DIR && !resolved.startsWith(`${STATIC_DIR}${path.sep}`)) {
-		throw new Error('Invalid file path');
-	}
-
-	return resolved;
 }
 
 function createFileUrl(type: FileType, filename: string): string {
@@ -95,7 +79,7 @@ export const actions: Actions = {
 		const filename = sanitizeFilename(file.name);
 		const fileExt = path.extname(filename);
 		const url = createFileUrl(type, name ? name + fileExt : filename);
-		const filePath = staticPathFromUrl(url);
+		const filePath = uploadPathFromUrl(url);
 
 		try {
 			// Make sure the directory exists.
@@ -103,9 +87,9 @@ export const actions: Actions = {
 				recursive: true
 			});
 
-			// Write the uploaded file to static/.
+			// Write the uploaded file to UPLOAD_DIR.
 			await writeFile(filePath, Buffer.from(await file.arrayBuffer()));
-			console.log('File written to static/', filePath);
+			console.log('File written to', filePath);
 			try {
 				// Create the database entry.
 				const [created] = await db
@@ -160,7 +144,7 @@ export const actions: Actions = {
 		}
 
 		try {
-			const filePath = staticPathFromUrl(existing.url);
+			const filePath = uploadPathFromUrl(existing.url);
 
 			// Remove the database entry first.
 			await db.delete(files).where(eq(files.id, id));
@@ -217,7 +201,7 @@ export const actions: Actions = {
 		}
 
 		try {
-			const filePath = staticPathFromUrl(existing.url);
+			const filePath = uploadPathFromUrl(existing.url);
 
 			/*
 			 * Write to a temporary file first.

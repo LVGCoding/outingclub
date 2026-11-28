@@ -11,6 +11,9 @@ function getRandomGoofyImage() {
 }
 
 function goofyifyImage(image: HTMLImageElement) {
+	// No goofy images uploaded (Manage Files → goofyImages): leave images alone instead of breaking them.
+	if (goofyImageSources.length === 0) return;
+
 	if (!originalSources.has(image)) {
 		originalSources.set(image, image.src);
 	}

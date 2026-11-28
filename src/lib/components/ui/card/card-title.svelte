@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn, type WithElementRef } from "#lib/utils.js";
-	import type { HTMLAttributes } from "svelte/elements";
+	import { cn, type WithElementRef } from '#lib/utils.js';
+	import type { HTMLAttributes } from 'svelte/elements';
 
 	let {
 		ref = $bindable(null),
@@ -13,8 +13,10 @@
 <div
 	bind:this={ref}
 	data-slot="card-title"
-	class={cn("text-base leading-normal font-medium group-data-[size=sm]/card:text-sm", className)}
-	{...restProps}
->
+	class={cn(
+		'text-[28px] leading-normal font-light group-data-[size=sm]/card:text-lg group-data-[size=sm]/card:font-medium',
+		className
+	)}
+	{...restProps}>
 	{@render children?.()}
 </div>

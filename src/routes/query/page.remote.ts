@@ -97,7 +97,7 @@ export const createExternalPage = command(
 		category: pageCategoryValid
 	}),
 	async ({ link, title, category }) => {
-		if (!hasPermission({ page: ['create'] })) {
+		if (!(await hasPermission({ page: ['create'] }))) {
 			throw new Error('Permission Denied');
 		}
 		const lastOrder = await db.query.pages.findFirst({
@@ -125,7 +125,7 @@ export const createInternalPage = command(
 		category: pageCategoryValid
 	}),
 	async ({ category }) => {
-		if (!hasPermission({ page: ['create'] })) {
+		if (!(await hasPermission({ page: ['create'] }))) {
 			throw new Error('Permission Denied');
 		}
 		const lastOrder = await db.query.pages.findFirst({
@@ -153,7 +153,7 @@ export const deletePage = command(
 		id: v.string()
 	}),
 	async ({ id }) => {
-		if (!hasPermission({ page: ['delete'] })) {
+		if (!(await hasPermission({ page: ['delete'] }))) {
 			throw new Error('Permission Denied');
 		}
 		await db.delete(pages).where(eq(pages.id, id));
@@ -169,7 +169,7 @@ export const updatePage = command(
 		content: v.array(v.unknown())
 	}),
 	async ({ id, title, path, type, content }) => {
-		if (!hasPermission({ page: ['update'] })) {
+		if (!(await hasPermission({ page: ['update'] }))) {
 			throw new Error('Permission Denied');
 		}
 		console.log(type);
@@ -188,7 +188,7 @@ export const updatePage = command(
 export const updatePageOrder = command(
 	v.array(v.object({ id: v.string(), order: v.number() })),
 	async (items) => {
-		if (!hasPermission({ page: ['update'] })) {
+		if (!(await hasPermission({ page: ['update'] }))) {
 			throw new Error('Permission Denied');
 		}
 		if (items.length > 0) {

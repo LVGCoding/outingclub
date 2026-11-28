@@ -3,7 +3,6 @@
 	import Editor from '../textEditor/Editor.svelte';
 	import Badge from '../ui/badge/badge.svelte';
 	import * as Card from '../ui/card';
-	import Input from '../ui/input/input.svelte';
 	import { Label } from '../ui/label';
 	import Separator from '../ui/separator/separator.svelte';
 	import { type CardT } from './Page.svelte';
@@ -11,6 +10,7 @@
 	import { cn } from '#lib/utils';
 	import { Switch } from '../ui/switch';
 	import LexicalRenderer from '../textEditor/LexicalRenderer.svelte';
+	import { CARD_COLORS, cardColor } from './cardColors';
 	let {
 		card = $bindable(),
 		editMode,
@@ -43,10 +43,12 @@
 	{#if editMode}
 		<GripVertical class="drag-handle-item absolute top-1 left-1" />
 	{/if}
-	<div style="border-color: {card.color};" class="flex h-full w-full flex-col border-l-4 p-6">
+	<div
+		style="border-color: {cardColor(card.color)};"
+		class="flex h-full w-full flex-col border-l-5 p-6">
 		{#if editMode || card.title || card.badge}
 			<Card.Header class="">
-				<Card.Title class="text-2xl">
+				<Card.Title>
 					{#if editMode}
 						<input
 							title="title"
@@ -95,7 +97,24 @@
 				<Separator></Separator>
 			{/if}
 			{#if editMode}
-				<Label>Side Color: <Input type="color" bind:value={card.color} /></Label>
+				<fieldset class="flex flex-wrap items-center gap-2">
+					<legend class="contents text-sm">Side Color:</legend>
+					{#each CARD_COLORS as c (c.value)}
+						<label
+							title={c.name}
+							class="size-7 cursor-pointer rounded-full border-2 border-transparent has-checked:border-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring"
+							style="background-color: {c.value};">
+							<input
+								type="radio"
+								class="sr-only"
+								name="card-color-{card.id}"
+								value={c.value}
+								aria-label={c.name}
+								checked={cardColor(card.color) === c.value}
+								onchange={() => (card.color = c.value)} />
+						</label>
+					{/each}
+				</fieldset>
 				<Editor bind:content={card.content} editable={editMode} />
 			{:else}
 				<LexicalRenderer content={card.content} />

@@ -16,15 +16,15 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
-		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes"
+		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes",
+		"start": "node build/index.js"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@fontsource-variable/inter": "^5.3.0",
+		"@fontsource-variable/roboto-slab": "5.3.0",
 		"@internationalized/date": "^3.12.0",
-		"@libsql/client": "^0.17.3",
 		"@lucide/svelte": "^1.48.0",
-		"@sveltejs/adapter-auto": "next",
+		"@sveltejs/adapter-node": "6.0.6",
 		"@sveltejs/kit": "next",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@tailwindcss/forms": "^0.5.11",
@@ -32,11 +32,9 @@
 		"@tailwindcss/vite": "^4.3.0",
 		"@types/node": "^24",
 		"auth": "^1.6.23",
-		"better-auth": "^1.7.5",
 		"bits-ui": "^2.18.0",
 		"clsx": "^2.1.1",
 		"drizzle-kit": "^0.31.10",
-		"drizzle-orm": "^0.45.2",
 		"eslint": "^10.4.1",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.19.0",
@@ -63,9 +61,12 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
+		"@libsql/client": "^0.17.3",
 		"@tanstack/svelte-table": "^9.2.4",
 		"@thisux/sveltednd": "^0.8.0",
 		"@types/jsdom": "^30.0.0",
+		"better-auth": "^1.7.5",
+		"drizzle-orm": "^0.45.2",
 		"jsdom": "^30.1.1",
 		"libphonenumber-js": "^1.13.15",
 		"lucide-svelte": "^1.0.1",
@@ -73,5 +74,11 @@
 		"svelte-lexical": "^0.6.5",
 		"sweetalert2": "^11.26.25",
 		"valibot": "^1.5.0"
+	},
+	"engines": {
+		"node": ">=22.17"
+	},
+	"patchedDependencies": {
+		"svelte-lexical@0.6.5": "patches/svelte-lexical@0.6.5.patch"
 	}
 }

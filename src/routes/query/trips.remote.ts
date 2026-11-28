@@ -37,7 +37,7 @@ export const getTrips = query(async () => {
 
 export const createTrip = command(async () => {
 	const u = await getCurrentUser();
-	if (!u || !hasPermission({ trip: ['create'] }, u?.id)) {
+	if (!u || !(await hasPermission({ trip: ['create'] }, u?.id))) {
 		throw new Error('Permission Denied');
 	}
 	const id = crypto.randomUUID();
@@ -124,7 +124,7 @@ export const signUp = command(
 		if (!inUserPayperiod(user.paidDuesEnd)) {
 			return 'Pay your dues man';
 		}
-		if (!hasPermission({ trip: ['signup'] }, user?.id)) {
+		if (!(await hasPermission({ trip: ['signup'] }, user?.id))) {
 			return 'You do not have permission to signup';
 		}
 		//Check if user is already signed up
@@ -140,7 +140,7 @@ export const signUp = command(
 );
 
 export const getTripsLeader = query(async () => {
-	if (!hasPermission({ trip: ['manage'] })) {
+	if (!(await hasPermission({ trip: ['manage'] }))) {
 		throw new Error('Permission Denied');
 	}
 	const tripsFound = await db.query.trips.findMany({
@@ -166,7 +166,7 @@ export const getTripsLeader = query(async () => {
 });
 
 export const getTripLeader = query(v.object({ id: v.string() }), async ({ id }) => {
-	if (!hasPermission({ trip: ['manage'] })) {
+	if (!(await hasPermission({ trip: ['manage'] }))) {
 		throw new Error('Permission Denied');
 	}
 	const tripFound = await db.query.trips.findFirst({
@@ -203,7 +203,7 @@ export const updateTrip = command(
 		time: v.date()
 	}),
 	async ({ id, title, activity, description, time, password }) => {
-		if (!hasPermission({ trip: ['update'] })) {
+		if (!(await hasPermission({ trip: ['update'] }))) {
 			throw new Error('Permission Denied');
 		}
 		await db
@@ -226,7 +226,7 @@ export const updateFormElements = command(
 		formElements: v.unknown()
 	}),
 	async ({ id, formElements }) => {
-		if (!hasPermission({ trip: ['update'] })) {
+		if (!(await hasPermission({ trip: ['update'] }))) {
 			throw new Error('Permission Denied');
 		}
 		await db
@@ -244,7 +244,7 @@ export const deleteTrip = command(
 		id: v.string()
 	}),
 	async ({ id }) => {
-		if (!hasPermission({ trip: ['delete'] })) {
+		if (!(await hasPermission({ trip: ['delete'] }))) {
 			throw new Error('Permission Denied');
 		}
 		await db.delete(tripLeaders).where(eq(tripLeaders.tripId, id));
@@ -255,7 +255,7 @@ export const deleteTrip = command(
 );
 
 export const getLeaders = query(async () => {
-	if (!hasPermission({ trip: ['manage'] })) {
+	if (!(await hasPermission({ trip: ['manage'] }))) {
 		throw new Error('Permission Denied');
 	}
 	const leaders = await db.query.user.findMany({
@@ -268,7 +268,7 @@ export const getLeaders = query(async () => {
 export const addLeader = command(
 	v.object({ tripId: v.string(), userId: v.string() }),
 	async ({ tripId, userId }) => {
-		if (!hasPermission({ trip: ['create'] })) {
+		if (!(await hasPermission({ trip: ['create'] }))) {
 			throw new Error('Permission Denied');
 		}
 		const leader = await db.query.user.findFirst({
@@ -286,7 +286,7 @@ export const removeLeader = command(
 	v.object({ tripId: v.string(), userId: v.string() }),
 	async ({ tripId, userId }) => {
 		const u = await getCurrentUser();
-		if (!hasPermission({ trip: ['create'] }, u?.id)) {
+		if (!(await hasPermission({ trip: ['create'] }, u?.id))) {
 			throw new Error('Permission Denied');
 		}
 		await db
@@ -297,7 +297,7 @@ export const removeLeader = command(
 );
 
 export const getTripParticipants = query(v.object({ id: v.string() }), async ({ id }) => {
-	if (!hasPermission({ trip: ['manage'] })) {
+	if (!(await hasPermission({ trip: ['manage'] }))) {
 		throw new Error('Permission Denied');
 	}
 	const trip = await db.query.trips.findFirst({
@@ -397,7 +397,7 @@ export const updateTripStatus = command(
 		status: tripStatusValid
 	}),
 	async ({ id, status }) => {
-		if (!hasPermission({ trip: ['update'] })) {
+		if (!(await hasPermission({ trip: ['update'] }))) {
 			throw new Error('Permission Denied');
 		}
 		const trip = await db.query.trips.findFirst({ where: eq(trips.id, id) });
@@ -419,7 +419,7 @@ export const updateParticipantStatus = command(
 		status: participantStatusValid
 	}),
 	async ({ participantId, status }) => {
-		if (!hasPermission({ trip: ['manage'] })) {
+		if (!(await hasPermission({ trip: ['manage'] }))) {
 			throw new Error('Permission Denied');
 		}
 		const participant = await db.query.tripParticipants.findFirst({
@@ -440,7 +440,7 @@ export const updateParticipantStatusBulk = command(
 		status: participantStatusValid
 	}),
 	async ({ participantId, status }) => {
-		if (!hasPermission({ trip: ['manage'] })) {
+		if (!(await hasPermission({ trip: ['manage'] }))) {
 			throw new Error('Permission Denied');
 		}
 		await db
@@ -466,7 +466,7 @@ export const updateUserPassword = command(
 );
 
 export const getUsers = query(async () => {
-	if (!hasPermission({ user: ['view'] })) throw new Error('Permission Denied');
+	if (!(await hasPermission({ user: ['view'] }))) throw new Error('Permission Denied');
 	const users = (
 		await db.query.user.findMany({
 			columns: {
@@ -497,7 +497,7 @@ export const updateUser = command(
 		yearJoined: v.number()
 	}),
 	async ({ id, name, email, phoneNumber, notes, role, yearJoined }) => {
-		if (!hasPermission({ user: ['update'] }))
+		if (!(await hasPermission({ user: ['update'] })))
 			throw new Error('You dont have permission to do that');
 		const existingUser = await db.query.user.findFirst({
 			where: eq(user.id, id),
@@ -519,7 +519,7 @@ export const updateUserNotes = command(
 		notes: v.string()
 	}),
 	async ({ id, notes }) => {
-		if (!hasPermission({ user: ['updateNotes'] }))
+		if (!(await hasPermission({ user: ['updateNotes'] })))
 			throw new Error('You dont have permission to do that');
 		const existingUser = await db.query.user.findFirst({
 			where: eq(user.id, id),
@@ -539,7 +539,7 @@ export const updateUserPaid = command(
 		semesters: v.union([v.literal(1), v.literal(2)])
 	}),
 	async ({ id, paid, semesters }) => {
-		if (!hasPermission({ user: ['update'] }))
+		if (!(await hasPermission({ user: ['update'] })))
 			throw new Error('You dont have permission to do that');
 		const existingUser = await db.query.user.findFirst({
 			where: eq(user.id, id),
@@ -575,7 +575,7 @@ export const updateUserPaid = command(
 );
 
 export const deleteUser = command(v.object({ userId: v.string() }), async ({ userId }) => {
-	if (!hasPermission({ user: ['delete'] })) throw new Error("I can't let you do that dave");
+	if (!(await hasPermission({ user: ['delete'] }))) throw new Error("I can't let you do that dave");
 	const event = getRequestEvent();
 	await auth.api.removeUser({
 		body: {
@@ -596,7 +596,7 @@ function inUserPayperiod(paidEnd: string): boolean {
 }
 
 export const removeOldUsers = command(async () => {
-	if (!hasPermission({ user: ['delete'] })) throw new Error("I can't let you do that dave");
+	if (!(await hasPermission({ user: ['delete'] }))) throw new Error("I can't let you do that dave");
 	const oneYearAgoMs = new Date(Date.now() - 63072000000);
 
 	// 2. Query using the integer timestamp

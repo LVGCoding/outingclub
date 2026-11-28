@@ -47,7 +47,7 @@
 	// svelte-ignore state_referenced_locally
 	let seededRand = mulberry32(data.seed);
 	let backdrop = $derived(
-		!goofyMode.enabled
+		!goofyMode.enabled || fileState.goofyImages.length === 0
 			? fileState.backgrounds[Math.floor(seededRand() * fileState.backgrounds.length)]
 			: fileState.goofyImages[Math.floor(seededRand() * fileState.goofyImages.length)]
 	);
@@ -135,7 +135,7 @@
 					<li>
 						<a
 							href={item.href}
-							class="flex items-center rounded-md px-3 py-2 text-sm font-medium text-white/90 hover:bg-[#199619bf] hover:text-white">
+							class="flex items-center rounded-md px-3 py-2 text-sm font-normal text-white/90 hover:bg-[#199619bf] hover:text-white">
 							{item.label}
 						</a>
 					</li>
@@ -161,9 +161,7 @@
 	<link rel="icon" href="/ROC_favicon.png" />
 	<title>Rpi Outing Trips</title>
 </svelte:head>
-<header
-	style="font:normal 'Roboto Slab', Times, serif;"
-	class="dark flex flex-wrap items-center border-b bg-background px-6 py-2 lg:px-16 lg:py-0">
+<header class="dark flex flex-wrap items-center border-b bg-background px-6 py-2 lg:px-16 lg:py-0">
 	<div class="flex flex-1 items-center justify-between">
 		<a href="/">
 			<img style="min-width:48px;" class="h-12" alt="logo" src="/logo.png" />
@@ -185,7 +183,8 @@
 
 	<div class="hidden w-full lg:flex lg:w-auto lg:items-center" id="menu">
 		<nav>
-			<ul class="items-center justify-between pt-4 text-base text-foreground lg:flex lg:pt-0">
+			<ul
+				class="items-center justify-between pt-4 text-sm leading-[25px] font-normal text-foreground lg:flex lg:pt-0">
 				{@render link({ href: '/', label: 'Home', icon: House })}
 				{#if data.paths['activity']}
 					{@render dropdown({
@@ -271,7 +270,7 @@
 <div
 	class="height-full w-full grow overflow-y-auto p-5 lg:p-10"
 	style="background-image: url({backdrop?.url});  background-size: cover;
-	background-position: center; font-family: 'Roboto Slab', serif;
+	background-position: center;
 ">
 	{@render children()}
 </div>

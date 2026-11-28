@@ -1,6 +1,7 @@
 <script module lang="ts">
 	import * as Select from '#lib/components/ui/select/';
 	import { cn, Swal2 } from '#lib/utils';
+	import { DEFAULT_CARD_COLOR } from './cardColors';
 
 	const optionsTab = [
 		{ value: 'home', label: 'Home' },
@@ -161,7 +162,7 @@
 				type: 'card',
 				id: Math.random(),
 				title: '',
-				color: '#0eb100',
+				color: DEFAULT_CARD_COLOR,
 				badge: '',
 				content: '',
 				shrink: false,
