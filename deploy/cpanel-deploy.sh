@@ -36,6 +36,8 @@ if [ -z "$NPM" ] && command -v npm >/dev/null 2>&1; then
 fi
 echo "Node versions on server: $(ls -d /opt/cpanel/ea-nodejs* 2>/dev/null | xargs -n1 basename 2>/dev/null | tr '\n' ' ')"
 echo "Using npm: ${NPM:-none found} (node $(node -v 2>/dev/null || echo 'not found'))"
+# Account limits that can crash Node on shared hosting (no SSH/Resource Usage page to check otherwise).
+echo "Limits: $(grep -E 'Max (address space|processes|resident set)' /proc/self/limits 2>/dev/null | tr -s ' ' | tr '\n' ';')"
 
 # Swap in the new build in one step, so the running app never sees a half-copied folder.
 rm -rf "$APP_DIR/build.new" "$APP_DIR/build.old"

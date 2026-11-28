@@ -34,12 +34,24 @@ const nodes = [
 	ImageNode,
 	ColumnLayoutNode
 ];
+/*
+ * One shared JSDOM for all server-side rendering. Creating a new JSDOM per call
+ * (once per card, on every page view) made the server's memory grow by hundreds
+ * of MB and crash on cPanel. Sharing one is safe because rendering below is fully
+ * synchronous: no other request can run while `window`/`document` are swapped.
+ */
+let sharedDom: JSDOM | undefined;
+function getDom(): JSDOM {
+	sharedDom ??= new JSDOM('<!DOCTYPE html><html><body></body></html>');
+	return sharedDom;
+}
+
 export function renderLexical(content: string | null): string {
 	if (!content) {
 		return '';
 	}
 
-	const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
+	const dom = getDom();
 
 	const previousWindow = globalThis.window;
 	const previousDocument = globalThis.document;
