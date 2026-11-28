@@ -1,0 +1,10 @@
+import * as server from '../entries/pages/_layout.server.ts.js';
+
+export const index = 0;
+let component_cache;
+export const component = async () => component_cache ??= (await import('../entries/pages/_layout.svelte.js')).default;
+export { server };
+export const server_id = "src/routes/+layout.server.ts";
+export const imports = ["_app/immutable/nodes/0.B9cELU0o.js","_app/immutable/chunks/DCiMEKs_.js","_app/immutable/chunks/BwmcU8GH.js","_app/immutable/chunks/CCCeDo_O.js","_app/immutable/chunks/CzfrYTlK.js","_app/immutable/chunks/Bj3s9uZX.js","_app/immutable/chunks/DKb3_hce.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/83Jk31Db.js","_app/immutable/chunks/CqZ3VlFt.js","_app/immutable/chunks/Ddv4MuX0.js","_app/immutable/chunks/ZumNlLjU.js","_app/immutable/chunks/VSBSgD8J.js","_app/immutable/chunks/DEffnbzS.js","_app/immutable/chunks/BYqo9eVw.js","_app/immutable/chunks/Da1_onR8.js"];
+export const stylesheets = ["_app/immutable/assets/0.CdrQy9dE.css"];
+export const fonts = [{"file":"_app/immutable/assets/roboto-slab-cyrillic-ext-wght-normal.BH54svm2.woff2","filename":"node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-cyrillic-ext-wght-normal.woff2"},{"file":"_app/immutable/assets/roboto-slab-cyrillic-wght-normal.BzUUW08o.woff2","filename":"node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-cyrillic-wght-normal.woff2"},{"file":"_app/immutable/assets/roboto-slab-greek-wght-normal.CGMhFIa2.woff2","filename":"node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-greek-wght-normal.woff2"},{"file":"_app/immutable/assets/roboto-slab-vietnamese-wght-normal.o378VNJM.woff2","filename":"node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-vietnamese-wght-normal.woff2"},{"file":"_app/immutable/assets/roboto-slab-latin-ext-wght-normal.DFXT9gkm.woff2","filename":"node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-latin-ext-wght-normal.woff2"},{"file":"_app/immutable/assets/roboto-slab-latin-wght-normal.NGSZfXMW.woff2","filename":"node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2"}];

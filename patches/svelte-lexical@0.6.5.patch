@@ -1,0 +1,22 @@
+diff --git a/dist/themes/default/shell/ActionBar.css b/dist/themes/default/shell/ActionBar.css
+index 2cb9257676013a393a3878e8975b2b2e10835e90..f3c506f525d8fe0b664a8914c180ff840e184544 100644
+--- a/dist/themes/default/shell/ActionBar.css
++++ b/dist/themes/default/shell/ActionBar.css
+@@ -95,7 +95,7 @@
+     cursor: not-allowed;
+   }
+ 
+-  @keyframes mic-pulsate-color {
++  /*@keyframes mic-pulsate-color {
+     0% {
+       background-color: #ffdcdc;
+     }
+@@ -105,7 +105,7 @@
+     100% {
+       background-color: #ffdcdc;
+     }
+-  }
++  }*/
+ 
+   .connecting {
+     font-size: 15px;

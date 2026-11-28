@@ -1,0 +1,1 @@
+import{A as e,Ut as t,Y as n,q as r}from"./BwmcU8GH.js";var i=n(`<div class="editorStyle editor-shell svelte-lexical text-foreground! svelte-p19aay"></div>`);function a(n,a){var o=i();e(o,()=>a.content,!0),t(o),r(n,o)}export{a as t};

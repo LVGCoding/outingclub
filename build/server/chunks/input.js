@@ -1,0 +1,2 @@
+import "./label.js";
+export {};
