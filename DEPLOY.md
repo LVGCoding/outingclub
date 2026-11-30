@@ -60,15 +60,16 @@ Keep both folders **outside** `public_html`.
    - Deployment Environment: Production
    - Environment Variables:
 
-     | Name                 | Value                                                      |
-     | -------------------- | ---------------------------------------------------------- |
-     | `ORIGIN`             | `https://outing.org` (the exact URL visitors use)          |
-     | `BETTER_AUTH_SECRET` | a new random string, e.g. output of `openssl rand -hex 32` |
-     | `DATABASE_URL`       | `file:/home/outing/outingclub-data/local.db`               |
-     | `UPLOAD_DIR`         | `/home/outing/outingclub-data/uploads`                     |
-     | `BODY_SIZE_LIMIT`    | `25M` (max upload size; default is only 512K)              |
-     | `GOOGLE_API_KEY`     | API key for the Cairn archive (see below)                  |
-     | `CAIRN_FOLDER_ID`    | ID of the Cairn Google Drive folder (see below)            |
+     | Name                    | Value                                                      |
+     | ----------------------- | ---------------------------------------------------------- |
+     | `ORIGIN`                | `https://outing.org` (the exact URL visitors use)          |
+     | `BETTER_AUTH_SECRET`    | a new random string, e.g. output of `openssl rand -hex 32` |
+     | `DATABASE_URL`          | `file:/home/outing/outingclub-data/local.db`               |
+     | `UPLOAD_DIR`            | `/home/outing/outingclub-data/uploads`                     |
+     | `BODY_SIZE_LIMIT`       | `25M` (max upload size; default is only 512K)              |
+     | `GOOGLE_API_KEY`        | API key for the Cairn archive (see below)                  |
+     | `DRIVE_FILES_FOLDER_ID` | ID of the site files Google Drive folder (see below)       |
+     | `CAIRN_FOLDER_ID`       | ID of the Cairn Google Drive folder (see below)            |
 
 6. Click **Ensure Dependencies** (runs `npm install` for production packages).
 7. **Restart** the app and visit the site.
@@ -195,3 +196,46 @@ are ignored. Use PDFs.
 
 Note: because the folder is link-shared, the files are public to anyone who has
 the folder link or an issue's Drive link.
+
+## Site files in Google Drive
+
+Images, backgrounds, PDFs and goofy images can live in a Google Drive folder
+instead of being uploaded to the server. This avoids cPanel's storage limit and the
+proxy's 1 MB upload limit. Drive files and uploaded files are used side by side:
+both appear in **Manage Files**, in the page editor's **Browse** pickers, in the
+random backgrounds and in goofy mode.
+
+### Setup
+
+1. In the **club Google account**, create a folder (e.g. `Outing Club Website`)
+   with these subfolders (names are case-insensitive):
+
+   | Subfolder     | Used for                | Also accepted        |
+   | ------------- | ----------------------- | -------------------- |
+   | `Images`      | Images on pages         | `Photos`, `Pictures` |
+   | `Backgrounds` | Random page backgrounds | `bgs`                |
+   | `PDFs`        | PDF cards               | `Documents`          |
+   | `Goofy`       | Goofy mode pictures     | `Goofy Images`       |
+
+   Folders inside those (e.g. `Images/Trips 2025/`) are included too. Files
+   anywhere else in the folder are ignored.
+
+2. Share the top folder: _Anyone with the link_ → _Viewer_. Everything in it is
+   public, so don't keep private files there.
+3. Set `DRIVE_FILES_FOLDER_ID` to the folder's ID (from its URL) in Application
+   Manager and your local `.env`. It uses the same `GOOGLE_API_KEY` as the Cairn.
+4. Restart the app.
+
+New files show up on the site within about 5 minutes. To rename, replace or delete
+a Drive file, do it in Drive (Manage Files has an **Edit in Drive** link).
+
+### How it works
+
+Drive files are served by the site at `/drive/<file id>/<file name>`: the server
+streams them from the Drive API (files are never stored on cPanel) and lets
+browsers cache them. Only files inside the folder above can be served. If you
+rename or move a file to another subfolder in Drive, links keep working because
+they use the file's ID; deleting it in Drive removes it from the site.
+
+Upload reasonably sized photos (a couple of MB at most): Drive files are sent to
+visitors at their original size.

@@ -4,6 +4,7 @@
 	import { Label } from '../ui/label';
 	import { GripVertical } from 'lucide-svelte';
 	import { type ImageLinkT } from './Page.svelte';
+	import FilePicker from '../fileManager/FilePicker.svelte';
 	let {
 		img = $bindable(),
 		editMode,
@@ -40,7 +41,10 @@
 			target={img.href ? '_blank' : undefined}>
 			<img src={img.url} alt={img.url} />
 		</a>
-		<Label>Image url: <Input bind:value={img.url} /></Label>
+		<div class="flex items-center gap-2">
+			<Label class="shrink-0">Image:</Label>
+			<FilePicker bind:value={img.url} types={['images', 'backgrounds']} />
+		</div>
 		<Label>Link url: <Input bind:value={img.href} /></Label>
 	</div>
 {:else}

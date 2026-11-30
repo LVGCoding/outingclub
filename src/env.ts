@@ -19,6 +19,11 @@ export const variables = defineEnvVars({
 			'Google API key with the Google Drive API enabled. Used to list the public Cairn archive folder. Optional: the Cairn page shows a notice if unset.',
 		schema: (value) => value || undefined
 	},
+	DRIVE_FILES_FOLDER_ID: {
+		description:
+			'ID of the Google Drive folder holding site files, with subfolders Images, Backgrounds, PDFs and Goofy. Must be shared as "Anyone with the link can view". Optional: without it only uploaded files are used.',
+		schema: (value) => value || undefined
+	},
 	CAIRN_FOLDER_ID: {
 		description:
 			'ID of the Google Drive folder holding Cairn issues (the part after /folders/ in its URL). The folder must be shared as "Anyone with the link can view".',

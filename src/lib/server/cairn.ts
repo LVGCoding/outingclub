@@ -1,4 +1,7 @@
 import { CAIRN_FOLDER_ID, GOOGLE_API_KEY } from '$app/env/private';
+import { cachedLoader, listDriveTree, type DriveFile } from './drive';
+
+export { driveDownloadUrl, drivePreviewUrl, driveViewUrl } from './drive';
 
 /**
  * The Cairn archive lives in a public Google Drive folder. Issues are listed
@@ -29,7 +32,6 @@ export type CairnArchive =
 	{ configured: false } | { configured: true; issues: CairnIssue[]; error: string | null };
 
 const CACHE_MS = 5 * 60 * 1000;
-const MAX_FOLDER_DEPTH = 3;
 const MONTHS = [
 	'January',
 	'February',
@@ -45,56 +47,12 @@ const MONTHS = [
 	'December'
 ];
 
-let cache: { at: number; issues: CairnIssue[] } | null = null;
-let inFlight: Promise<CairnIssue[]> | null = null;
-
-type DriveFile = { id: string; name: string; mimeType: string };
-
-async function listFolder(folderId: string, apiKey: string): Promise<DriveFile[]> {
-	const files: DriveFile[] = [];
-	let pageToken: string | undefined;
-
-	do {
-		const params = new URLSearchParams({
-			q: `'${folderId.replace(/['\\]/g, '')}' in parents and trashed = false`,
-			fields: 'nextPageToken, files(id, name, mimeType)',
-			pageSize: '1000',
-			key: apiKey
-		});
-		if (pageToken) params.set('pageToken', pageToken);
-
-		const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params}`);
-		if (!res.ok) {
-			const body = await res.text().catch(() => '');
-			throw new Error(`Google Drive API returned ${res.status}: ${body.slice(0, 300)}`);
-		}
-		const data = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
-		files.push(...(data.files ?? []));
-		pageToken = data.nextPageToken;
-	} while (pageToken);
-
-	return files;
-}
-
-async function listAllFiles(folderId: string, apiKey: string, depth = 0): Promise<DriveFile[]> {
-	const entries = await listFolder(folderId, apiKey);
-	const files = entries.filter((f) => f.mimeType !== 'application/vnd.google-apps.folder');
-
-	if (depth < MAX_FOLDER_DEPTH) {
-		const folders = entries.filter((f) => f.mimeType === 'application/vnd.google-apps.folder');
-		const nested = await Promise.all(folders.map((f) => listAllFiles(f.id, apiKey, depth + 1)));
-		files.push(...nested.flat());
-	}
-
-	return files;
-}
-
 /** Strip a trailing file extension like `.pdf` (but not from names without one, like `2002_12`). */
 export function slugFromName(name: string): string {
 	return name.replace(/\.[a-z0-9]{2,5}$/i, '').trim();
 }
 
-export function parseIssue(file: DriveFile): CairnIssue {
+export function parseIssue(file: Pick<DriveFile, 'id' | 'name' | 'mimeType'>): CairnIssue {
 	const slug = slugFromName(file.name);
 	const match = /^(\d{4})[_\- .]?(\d{1,2})?(.*)$/.exec(slug);
 
@@ -126,15 +84,10 @@ function sortIssues(a: CairnIssue, b: CairnIssue): number {
 	);
 }
 
-async function fetchIssues(folderId: string, apiKey: string): Promise<CairnIssue[]> {
-	const files = await listAllFiles(folderId, apiKey);
-	return files
-		.filter(
-			(f) => !f.name.startsWith('.') && !f.mimeType.startsWith('application/vnd.google-apps.')
-		)
-		.map(parseIssue)
-		.sort(sortIssues);
-}
+const loadIssues = cachedLoader(CACHE_MS, async () => {
+	const files = await listDriveTree(CAIRN_FOLDER_ID!);
+	return files.map(parseIssue).sort(sortIssues);
+});
 
 /** All Cairn issues, oldest first. Cached; serves the last good list if Drive is unreachable. */
 export async function getCairnArchive(): Promise<CairnArchive> {
@@ -142,33 +95,14 @@ export async function getCairnArchive(): Promise<CairnArchive> {
 		return { configured: false };
 	}
 
-	if (cache && Date.now() - cache.at < CACHE_MS) {
-		return { configured: true, issues: cache.issues, error: null };
-	}
-
-	try {
-		inFlight ??= fetchIssues(CAIRN_FOLDER_ID, GOOGLE_API_KEY).finally(() => (inFlight = null));
-		const issues = await inFlight;
-		cache = { at: Date.now(), issues };
-		return { configured: true, issues, error: null };
-	} catch (error) {
+	const { value, error } = await loadIssues();
+	if (error) {
 		console.error('Failed to load the Cairn archive from Google Drive:', error);
 		return {
 			configured: true,
-			issues: cache?.issues ?? [],
+			issues: value ?? [],
 			error: 'The Cairn archive could not be loaded from Google Drive right now.'
 		};
 	}
-}
-
-export function drivePreviewUrl(id: string) {
-	return `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
-}
-
-export function driveViewUrl(id: string) {
-	return `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
-}
-
-export function driveDownloadUrl(id: string) {
-	return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
+	return { configured: true, issues: value ?? [], error: null };
 }

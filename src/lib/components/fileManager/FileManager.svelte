@@ -8,8 +8,13 @@
 	import * as Field from '../ui/field';
 	import { Label } from '../ui/label';
 	import { Input } from '../ui/input';
+	import { Badge } from '../ui/badge';
+	import { ExternalLink } from '@lucide/svelte';
+	import { FILE_TYPE_LABELS } from '#lib/files';
+	import { getDriveFolders } from '../../../routes/query/files.remote';
 
 	let { type }: { type: FileType } = $props();
+	const driveFolders = getDriveFolders();
 
 	let files = getFileContext();
 	let open = $state(false);
@@ -22,58 +27,89 @@
 
 <Card.Root class="w-[98%] p-4 lg:w-[80%]">
 	<Card.Header>
-		<Card.Title>Manage Files ({type})</Card.Title>
-		<Card.Action>
+		<Card.Title>{FILE_TYPE_LABELS[type]}</Card.Title>
+		<Card.Action class="flex flex-wrap gap-1">
+			{#await driveFolders then drive}
+				{#if drive.configured}
+					<Button
+						variant="link"
+						href={drive.folders[type] ?? drive.rootUrl}
+						target="_blank"
+						rel="noopener">
+						Add in Google Drive <ExternalLink />
+					</Button>
+				{/if}
+			{/await}
 			<Button
 				variant="link"
 				onclick={() => {
 					open = true;
 					currentFile = null;
 				}}>
-				Add File
+				Upload File
 			</Button>
 		</Card.Action>
 	</Card.Header>
 	<Card.Content>
 		{#each files[type] as file (file.id)}
-			<div class="flex gap-2">
-				{file.name}: {file.url}
+			<div class="flex items-center gap-2 border-b py-1">
+				<span class="min-w-0 truncate">
+					{file.name}
+					<span class="text-sm opacity-60">{file.url}</span>
+				</span>
+				{#if file.source === 'drive'}
+					<Badge variant="outline">Google Drive</Badge>
+				{/if}
 				<div class="grow"></div>
 
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger
-						class={buttonVariants({
-							variant: 'outline',
-							size: 'sm'
-						})}>
-						...
-					</DropdownMenu.Trigger>
+				{#if file.source === 'drive'}
+					<Button
+						variant="outline"
+						size="sm"
+						href={file.driveUrl}
+						target="_blank"
+						rel="noopener"
+						title="Rename, replace or delete this file in Google Drive">
+						Edit in Drive <ExternalLink />
+					</Button>
+				{:else}
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger
+							class={buttonVariants({
+								variant: 'outline',
+								size: 'sm'
+							})}>
+							...
+						</DropdownMenu.Trigger>
 
-					<DropdownMenu.Content>
-						<DropdownMenu.Group>
-							<DropdownMenu.Label>User Actions</DropdownMenu.Label>
+						<DropdownMenu.Content>
+							<DropdownMenu.Group>
+								<DropdownMenu.Label>User Actions</DropdownMenu.Label>
 
-							<DropdownMenu.Separator />
+								<DropdownMenu.Separator />
 
-							<DropdownMenu.Item
-								onclick={() => {
-									open = true;
-									currentFile = { ...file };
-								}}>
-								Change File
-							</DropdownMenu.Item>
-							<form method="POST" action="/manage/files/?/delete">
-								<input type="hidden" name="id" value={file.id} />
-								<DropdownMenu.Item>
-									{#snippet child({ props })}
-										<Button type="submit" variant="destructive" {...props}>Delete File</Button>
-									{/snippet}
+								<DropdownMenu.Item
+									onclick={() => {
+										open = true;
+										currentFile = { ...file };
+									}}>
+									Change File
 								</DropdownMenu.Item>
-							</form>
-						</DropdownMenu.Group>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
+								<form method="POST" action="/manage/files/?/delete">
+									<input type="hidden" name="id" value={file.id} />
+									<DropdownMenu.Item>
+										{#snippet child({ props })}
+											<Button type="submit" variant="destructive" {...props}>Delete File</Button>
+										{/snippet}
+									</DropdownMenu.Item>
+								</form>
+							</DropdownMenu.Group>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				{/if}
 			</div>
+		{:else}
+			<p class="opacity-75">No files yet.</p>
 		{/each}
 	</Card.Content>
 </Card.Root>
@@ -86,7 +122,10 @@
 			enctype="multipart/form-data">
 			<Dialog.Header>
 				<Dialog.Title>{currentFile !== null ? 'Edit File' : 'Create File'}</Dialog.Title>
-				<Dialog.Description>Upload a file to the server.</Dialog.Description>
+				<Dialog.Description>
+					Upload a file to the server. For large files (over about 1 MB), add them to the Google
+					Drive folder instead.
+				</Dialog.Description>
 			</Dialog.Header>
 			<Field.Group>
 				{#if currentFile !== null}

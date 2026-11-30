@@ -4,6 +4,7 @@
 	import * as Card from '../ui/card';
 	import { PDF_CARD_COLOR } from './cardColors';
 	import { type PageContent } from './Page.svelte';
+	import FilePicker from '../fileManager/FilePicker.svelte';
 	import { GripVertical } from 'lucide-svelte';
 	type Pdf = PageContent & { type: 'pdf' };
 	let {
@@ -52,11 +53,9 @@
 		</Card.Header>
 		<Card.Content class="expand">
 			{#if editMode}
-				Link: <input
-					title="pdf link"
-					class="rounded bg-card p-1"
-					placeholder="pdf link"
-					bind:value={pdf.url} />
+				<div class="flex items-center gap-2">
+					PDF: <FilePicker bind:value={pdf.url} types={['pdfs']} placeholder="PDF URL" />
+				</div>
 			{/if}
 			<a class="text-xl text-blue-500" href={pdf.url} target="_blank">Download PDF</a>
 			<iframe

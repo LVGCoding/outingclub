@@ -5,6 +5,7 @@
 	import { BIO_CARD_COLOR } from './cardColors';
 	import Separator from '../ui/separator/separator.svelte';
 	import { type BioT } from './Page.svelte';
+	import FilePicker from '../fileManager/FilePicker.svelte';
 	import { GripVertical } from 'lucide-svelte';
 	import LexicalRenderer from '../textEditor/LexicalRenderer.svelte';
 	let {
@@ -50,12 +51,8 @@
 			<img class="w-full" src={bio.image} alt={bio.title} />
 
 			{#if editMode}
-				Image Url:
-				<input
-					title="bio image url"
-					class="rounded bg-card p-1"
-					placeholder="bio image url"
-					bind:value={bio.image} />
+				Image:
+				<FilePicker bind:value={bio.image} types={['images']} placeholder="bio image URL" />
 			{/if}
 			{#if editMode}
 				<input title="name" class="rounded bg-card p-1" placeholder="name" bind:value={bio.name} />

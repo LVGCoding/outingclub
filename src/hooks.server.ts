@@ -5,6 +5,11 @@ import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { handleUploads } from '#lib/server/uploads';
 
 const handleBetterAuth: Handle = async ({ event, resolve }) => {
+	// Public Drive files (images/PDFs) don't need the visitor's session.
+	if (event.url.pathname.startsWith('/drive/')) {
+		return resolve(event);
+	}
+
 	const session = await auth.api.getSession({ headers: event.request.headers });
 
 	if (session) {
