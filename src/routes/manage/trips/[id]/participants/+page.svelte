@@ -443,15 +443,21 @@
 		<Card.Root class="w-[98%] p-4 lg:w-[90%]">
 			<Card.Header>
 				<div class="flex items-center justify-center">
-					<ToggleGroup.Root class="w-80" type="single" value="b">
+					<ToggleGroup.Root class="w-80" type="single" value="c">
 						<ToggleGroup.Item
 							onclick={() => goto('/manage/trips/' + page.params.id)}
 							class="flex-1"
 							value="a">
 							Trip
 						</ToggleGroup.Item>
+						<ToggleGroup.Item
+							class="flex-1"
+							onclick={() => goto('/manage/trips/' + page.params.id + '/form')}
+							value="b">
+							Form
+						</ToggleGroup.Item>
 
-						<ToggleGroup.Item class="flex-1" value="b">Participants</ToggleGroup.Item>
+						<ToggleGroup.Item class="flex-1" value="c">Participants</ToggleGroup.Item>
 					</ToggleGroup.Root>
 				</div>
 
