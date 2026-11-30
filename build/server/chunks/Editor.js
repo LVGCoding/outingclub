@@ -3696,7 +3696,6 @@ function TableButton($$renderer, $$props) {
 		let column = 2;
 		const onClick = () => {
 			insertTable(store_get($$store_subs ??= {}, "$activeEditor", activeEditor), (column || 2).toString(), (row || 2).toString(), false);
-			close();
 		};
 		let $$settled = true;
 		let $$inner_renderer;

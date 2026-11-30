@@ -7,7 +7,7 @@ function _page($$renderer, $$props) {
 		let { data } = $$props;
 		head("1w4yrio", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>The Cairn Archive</title>`);
+				$$renderer.push(`<title>The Cairn</title>`);
 			});
 		});
 		$$renderer.push(`<div class="flex flex-col items-center gap-4 py-4">`);
@@ -24,7 +24,7 @@ function _page($$renderer, $$props) {
 									$$renderer.push("<!--[-->");
 									Card_title($$renderer, {
 										children: ($$renderer) => {
-											$$renderer.push(`<!---->The Cairn Archive`);
+											$$renderer.push(`<!---->The Cairn`);
 										},
 										$$slots: { default: true }
 									});
