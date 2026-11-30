@@ -567,6 +567,14 @@
       "_label.js"
     ]
   },
+  "_save.js": {
+    "file": "chunks/save.js",
+    "name": "save",
+    "imports": [
+      "_server2.js",
+      "_Icon.js"
+    ]
+  },
   "_scroll-lock.js": {
     "file": "chunks/scroll-lock.js",
     "name": "scroll-lock",
@@ -1186,23 +1194,43 @@
       "_chevron-down.js",
       "_chevron-left.js",
       "_chevron-right.js",
-      "_select.js",
       "_Editor.js",
       "_trips.remote.js",
+      "_save.js",
       "_hidden-input.js",
       "_scroll-lock.js",
       "_badge.js",
       "_dom-typeahead.svelte.js",
-      "_separator.js",
       "_popover.js",
       "_toggle-group.js",
       "_input.js",
       "_Icon2.js",
+      "_ActionWrapper.js",
+      "_card.js",
+      "_navigation.js",
+      "_badge2.js"
+    ]
+  },
+  "src/routes/manage/trips/[id]/form/+page.svelte": {
+    "file": "entries/pages/manage/trips/_id_/form/_page.svelte.js",
+    "name": "entries/pages/manage/trips/_id_/form/_page.svelte",
+    "src": "src/routes/manage/trips/[id]/form/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_label.js",
+      "_button.js",
+      "_utils.js",
+      "_state.js",
+      "_Icon.js",
+      "_select.js",
+      "_trips.remote.js",
+      "_save.js",
+      "_toggle-group.js",
       "_grip-horizontal.js",
       "_ActionWrapper.js",
       "_card.js",
       "_navigation.js",
-      "_badge2.js",
       "_DraggableList.js"
     ]
   },

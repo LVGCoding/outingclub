@@ -8,24 +8,21 @@ import { t as page } from "../../../../../chunks/state.js";
 import { t as Chevron_down } from "../../../../../chunks/chevron-down.js";
 import { t as Chevron_left } from "../../../../../chunks/chevron-left.js";
 import { t as Chevron_right } from "../../../../../chunks/chevron-right.js";
-import { a as Select_item, n as Select_value, r as Select_trigger, s as Select_content, t as Select } from "../../../../../chunks/select.js";
 import { a as Command_input, c as Command, i as Command_item, o as Command_group, r as Command_list, s as Command_empty, t as Editor } from "../../../../../chunks/Editor.js";
-import { D as FormElement, c as getTripLeader, o as getLeaders, p as removeLeader, r as deleteTrip, t as addLeader, v as updateFormElements, x as updateTrip } from "../../../../../chunks/trips.remote.js";
+import { c as getTripLeader, o as getLeaders, p as removeLeader, r as deleteTrip, t as addLeader, x as updateTrip } from "../../../../../chunks/trips.remote.js";
+import { t as Save } from "../../../../../chunks/save.js";
 import { r as srOnlyStylesString } from "../../../../../chunks/hidden-input.js";
 import { g as DOMContext, m as resolveLocaleProp, n as useId, y as afterTick } from "../../../../../chunks/scroll-lock.js";
 import { t as Badge } from "../../../../../chunks/badge.js";
 import { i as chunk, s as isValidIndex } from "../../../../../chunks/dom-typeahead.svelte.js";
-import { t as Separator } from "../../../../../chunks/separator.js";
 import { n as Popover_trigger, r as Popover_content, t as Popover } from "../../../../../chunks/popover.js";
 import { n as Toggle_group, t as Toggle_group_item } from "../../../../../chunks/toggle-group.js";
 import "../../../../../chunks/input.js";
 import { t as Icon } from "../../../../../chunks/Icon2.js";
-import { t as Grip_horizontal } from "../../../../../chunks/grip-horizontal.js";
 import { t as ActionWrapper } from "../../../../../chunks/ActionWrapper.js";
 import { n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../../chunks/card.js";
 import { n as goto } from "../../../../../chunks/navigation.js";
 import "../../../../../chunks/badge2.js";
-import { t as DraggableList } from "../../../../../chunks/DraggableList.js";
 //#region node_modules/@internationalized/date/dist/private/utils.mjs
 function $09ec6a572d60460f$export$842a2cf37af977e1(amount, numerator) {
 	return amount - numerator * Math.floor(amount / numerator);
@@ -4460,9 +4457,6 @@ function _page($$renderer, $$props) {
 		let trip = derived(() => {
 			return tripPromise().current;
 		});
-		let formElements = derived(() => {
-			return trip()?.formElements ?? [];
-		});
 		let activityOpen = false;
 		let triggerRef = null;
 		let activities = [
@@ -4531,8 +4525,25 @@ function _page($$renderer, $$props) {
 											$$renderer.push("<!--[-->");
 											Toggle_group_item($$renderer, {
 												class: "flex-1",
-												onclick: () => goto("/manage/trips/" + trip().id + "/participants"),
+												onclick: () => goto("/manage/trips/" + trip().id + "/form"),
 												value: "b",
+												children: ($$renderer) => {
+													$$renderer.push(`<!---->Form`);
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push("<!--]-->");
+										} else {
+											$$renderer.push("<!--[!-->");
+											$$renderer.push("<!--]-->");
+										}
+										$$renderer.push(` `);
+										if (Toggle_group_item) {
+											$$renderer.push("<!--[-->");
+											Toggle_group_item($$renderer, {
+												class: "flex-1",
+												onclick: () => goto("/manage/trips/" + trip().id + "/participants"),
+												value: "c",
 												children: ($$renderer) => {
 													$$renderer.push(`<!---->Participants`);
 												},
@@ -4848,33 +4859,6 @@ function _page($$renderer, $$props) {
 												bind_set($$value);
 											}
 										});
-										$$renderer.push(`<!----> `);
-										{
-											function children($$renderer, { props, spinnerIcon }) {
-												Button($$renderer, spread_props([props, {
-													children: ($$renderer) => {
-														spinnerIcon($$renderer);
-														$$renderer.push(`<!---->Save Trip Info`);
-													},
-													$$slots: { default: true }
-												}]));
-											}
-											ActionWrapper($$renderer, {
-												onclick: async () => {
-													if (await updateTrip({
-														id: trip().id ?? "",
-														title: trip().title ?? "",
-														activity: trip().activity ?? "",
-														description: trip().description ?? "",
-														time: trip().time ?? /* @__PURE__ */ new Date(),
-														password: trip().password || null
-													})) Swal2.fire("Success", "Trip updated successfully", "success");
-													else Swal2.fire("Error", "Failed to update trip", "error");
-												},
-												children,
-												$$slots: { default: true }
-											});
-										}
 										$$renderer.push(`<!----> <div class="flex gap-2"><p class="pr-1 font-bold">Leaders:</p> <!--[-->`);
 										const each_array_1 = ensure_array_like(trip().leaders);
 										for (let index = 0, $$length = each_array_1.length; index < $$length; index++) {
@@ -4973,360 +4957,29 @@ function _page($$renderer, $$props) {
 											});
 										}
 										$$renderer.push(`<!----></div> `);
-										Separator($$renderer, {});
-										$$renderer.push(`<!----> <h2 class="text-2xl">Sign Up Form</h2> `);
-										{
-											function card($$renderer, { cardProps, handelProps, index }) {
-												if (Card) {
-													$$renderer.push("<!--[-->");
-													Card($$renderer, spread_props([cardProps, {
-														class: cn("relative flex pt-4", cardProps.class),
-														children: ($$renderer) => {
-															Grip_horizontal($$renderer, spread_props([handelProps, { class: cn("absolute top-0 left-[50%] mr-1 translate-x-[-50%]", handelProps.class) }]));
-															$$renderer.push(`<!----> `);
-															if (Card_header) {
-																$$renderer.push("<!--[-->");
-																Card_header($$renderer, {
-																	children: ($$renderer) => {
-																		FormElement($$renderer, {
-																			response: null,
-																			editMode: true,
-																			get element() {
-																				return formElements()[index];
-																			},
-																			set element($$value) {
-																				formElements()[index] = $$value;
-																				$$settled = false;
-																			}
-																		});
-																		$$renderer.push(`<!----> `);
-																		if (Card_action) {
-																			$$renderer.push("<!--[-->");
-																			Card_action($$renderer, {
-																				children: ($$renderer) => {
-																					if (Select) {
-																						$$renderer.push("<!--[-->");
-																						Select($$renderer, {
-																							value: formElements()[index].type,
-																							onValueChange: (type) => {
-																								if (type === "radio" || type === "checkbox") formElements()[index] = {
-																									id: formElements()[index].id,
-																									order: formElements()[index].order,
-																									label: formElements()[index].label,
-																									required: formElements()[index].required,
-																									type,
-																									options: formElements()[index]?.options ?? []
-																								};
-																								else formElements()[index] = {
-																									type,
-																									id: formElements()[index].id,
-																									order: formElements()[index].order,
-																									label: formElements()[index].label,
-																									required: formElements()[index].required
-																								};
-																							},
-																							type: "single",
-																							children: ($$renderer) => {
-																								if (Select_trigger) {
-																									$$renderer.push("<!--[-->");
-																									Select_trigger($$renderer, {
-																										class: "w-45",
-																										children: ($$renderer) => {
-																											if (Select_value) {
-																												$$renderer.push("<!--[-->");
-																												Select_value($$renderer, { placeholder: "Select type" });
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																										},
-																										$$slots: { default: true }
-																									});
-																									$$renderer.push("<!--]-->");
-																								} else {
-																									$$renderer.push("<!--[!-->");
-																									$$renderer.push("<!--]-->");
-																								}
-																								$$renderer.push(` `);
-																								if (Select_content) {
-																									$$renderer.push("<!--[-->");
-																									Select_content($$renderer, {
-																										children: ($$renderer) => {
-																											if (Select_item) {
-																												$$renderer.push("<!--[-->");
-																												Select_item($$renderer, {
-																													value: "text",
-																													children: ($$renderer) => {
-																														$$renderer.push(`<!---->Text`);
-																													},
-																													$$slots: { default: true }
-																												});
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																											$$renderer.push(` `);
-																											if (Select_item) {
-																												$$renderer.push("<!--[-->");
-																												Select_item($$renderer, {
-																													value: "number",
-																													children: ($$renderer) => {
-																														$$renderer.push(`<!---->Number`);
-																													},
-																													$$slots: { default: true }
-																												});
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																											$$renderer.push(` `);
-																											if (Select_item) {
-																												$$renderer.push("<!--[-->");
-																												Select_item($$renderer, {
-																													value: "date",
-																													children: ($$renderer) => {
-																														$$renderer.push(`<!---->Date`);
-																													},
-																													$$slots: { default: true }
-																												});
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																											$$renderer.push(` `);
-																											if (Select_item) {
-																												$$renderer.push("<!--[-->");
-																												Select_item($$renderer, {
-																													value: "textarea",
-																													children: ($$renderer) => {
-																														$$renderer.push(`<!---->Paragraph`);
-																													},
-																													$$slots: { default: true }
-																												});
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																											$$renderer.push(` `);
-																											if (Select_item) {
-																												$$renderer.push("<!--[-->");
-																												Select_item($$renderer, {
-																													value: "radio",
-																													children: ($$renderer) => {
-																														$$renderer.push(`<!---->Radio Buttons`);
-																													},
-																													$$slots: { default: true }
-																												});
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																											$$renderer.push(` `);
-																											if (Select_item) {
-																												$$renderer.push("<!--[-->");
-																												Select_item($$renderer, {
-																													value: "checkbox",
-																													children: ($$renderer) => {
-																														$$renderer.push(`<!---->Checkboxes`);
-																													},
-																													$$slots: { default: true }
-																												});
-																												$$renderer.push("<!--]-->");
-																											} else {
-																												$$renderer.push("<!--[!-->");
-																												$$renderer.push("<!--]-->");
-																											}
-																										},
-																										$$slots: { default: true }
-																									});
-																									$$renderer.push("<!--]-->");
-																								} else {
-																									$$renderer.push("<!--[!-->");
-																									$$renderer.push("<!--]-->");
-																								}
-																							},
-																							$$slots: { default: true }
-																						});
-																						$$renderer.push("<!--]-->");
-																					} else {
-																						$$renderer.push("<!--[!-->");
-																						$$renderer.push("<!--]-->");
-																					}
-																					$$renderer.push(` `);
-																					Button($$renderer, {
-																						class: "mt-2 w-full",
-																						variant: "destructive",
-																						onclick: () => formElements().splice(index, 1),
-																						children: ($$renderer) => {
-																							$$renderer.push(`<!---->Delete`);
-																						},
-																						$$slots: { default: true }
-																					});
-																					$$renderer.push(`<!---->`);
-																				},
-																				$$slots: { default: true }
-																			});
-																			$$renderer.push("<!--]-->");
-																		} else {
-																			$$renderer.push("<!--[!-->");
-																			$$renderer.push("<!--]-->");
-																		}
-																	},
-																	$$slots: { default: true }
-																});
-																$$renderer.push("<!--]-->");
-															} else {
-																$$renderer.push("<!--[!-->");
-																$$renderer.push("<!--]-->");
-															}
-															$$renderer.push(` `);
-															if (Card_content) {
-																$$renderer.push("<!--[-->");
-																Card_content($$renderer, {});
-																$$renderer.push("<!--]-->");
-															} else {
-																$$renderer.push("<!--[!-->");
-																$$renderer.push("<!--]-->");
-															}
-														},
-														$$slots: { default: true }
-													}]));
-													$$renderer.push("<!--]-->");
-												} else {
-													$$renderer.push("<!--[!-->");
-													$$renderer.push("<!--]-->");
-												}
-											}
-											DraggableList($$renderer, {
-												items: formElements(),
-												width: (rect?.getBoundingClientRect().width || 100) * .96,
-												card,
-												$$slots: { card: true }
-											});
-										}
-										$$renderer.push(`<!----> `);
-										if (formElements().length === 0) {
-											$$renderer.push("<!--[0-->");
-											if (Card) {
-												$$renderer.push("<!--[-->");
-												Card($$renderer, {
-													class: "w-full border border-dashed! ring-0",
-													children: ($$renderer) => {
-														if (Card_content) {
-															$$renderer.push("<!--[-->");
-															Card_content($$renderer, {
-																children: ($$renderer) => {
-																	$$renderer.push(`<p>No form elements have been created.</p>`);
-																},
-																$$slots: { default: true }
-															});
-															$$renderer.push("<!--]-->");
-														} else {
-															$$renderer.push("<!--[!-->");
-															$$renderer.push("<!--]-->");
-														}
-													},
-													$$slots: { default: true }
-												});
-												$$renderer.push("<!--]-->");
-											} else {
-												$$renderer.push("<!--[!-->");
-												$$renderer.push("<!--]-->");
-											}
-										} else $$renderer.push("<!--[-1-->");
-										$$renderer.push(`<!--]--> `);
-										if (Card) {
-											$$renderer.push("<!--[-->");
-											Card($$renderer, {
-												class: cn("relative flex"),
-												children: ($$renderer) => {
-													if (Card_header) {
-														$$renderer.push("<!--[-->");
-														Card_header($$renderer, {
-															children: ($$renderer) => {
-																if (Card_title) {
-																	$$renderer.push("<!--[-->");
-																	Card_title($$renderer, {
-																		children: ($$renderer) => {
-																			$$renderer.push(`<!---->Add a new form element`);
-																		},
-																		$$slots: { default: true }
-																	});
-																	$$renderer.push("<!--]-->");
-																} else {
-																	$$renderer.push("<!--[!-->");
-																	$$renderer.push("<!--]-->");
-																}
-															},
-															$$slots: { default: true }
-														});
-														$$renderer.push("<!--]-->");
-													} else {
-														$$renderer.push("<!--[!-->");
-														$$renderer.push("<!--]-->");
-													}
-													$$renderer.push(` `);
-													if (Card_content) {
-														$$renderer.push("<!--[-->");
-														Card_content($$renderer, {
-															children: ($$renderer) => {
-																Button($$renderer, {
-																	onclick: () => formElements().push({
-																		id: Math.random(),
-																		order: formElements().length,
-																		type: "text",
-																		label: "",
-																		required: false
-																	}),
-																	children: ($$renderer) => {
-																		$$renderer.push(`<!---->Add New Element`);
-																	},
-																	$$slots: { default: true }
-																});
-															},
-															$$slots: { default: true }
-														});
-														$$renderer.push("<!--]-->");
-													} else {
-														$$renderer.push("<!--[!-->");
-														$$renderer.push("<!--]-->");
-													}
-												},
-												$$slots: { default: true }
-											});
-											$$renderer.push("<!--]-->");
-										} else {
-											$$renderer.push("<!--[!-->");
-											$$renderer.push("<!--]-->");
-										}
-										$$renderer.push(` `);
 										{
 											function children($$renderer, { props, spinnerIcon }) {
 												Button($$renderer, spread_props([props, {
 													children: ($$renderer) => {
 														spinnerIcon($$renderer);
-														$$renderer.push(`<!---->Save Form`);
+														$$renderer.push(`<!---->`);
+														Save($$renderer, {});
+														$$renderer.push(`<!---->Save Trip Info`);
 													},
 													$$slots: { default: true }
 												}]));
 											}
 											ActionWrapper($$renderer, {
 												onclick: async () => {
-													if (new Set(formElements().map((obj) => obj.label)).size < formElements().length) {
-														Swal2.fire("Warning", "You can't have multiple form elements with the same label.", "warning");
-														return;
-													}
-													if (await updateFormElements({
+													if (await updateTrip({
 														id: trip().id ?? "",
-														formElements: formElements()
-													})) Swal2.fire("Success", "Form elements updated successfully", "success");
-													else Swal2.fire("Error", "Failed to update form elements", "error");
+														title: trip().title ?? "",
+														activity: trip().activity ?? "",
+														description: trip().description ?? "",
+														time: trip().time ?? /* @__PURE__ */ new Date(),
+														password: trip().password || null
+													})) Swal2.fire("Success", "Trip updated successfully", "success");
+													else Swal2.fire("Error", "Failed to update trip", "error");
 												},
 												children,
 												$$slots: { default: true }

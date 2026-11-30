@@ -1473,7 +1473,7 @@ function _page($$renderer, $$props) {
 										Toggle_group($$renderer, {
 											class: "w-80",
 											type: "single",
-											value: "b",
+											value: "c",
 											children: ($$renderer) => {
 												if (Toggle_group_item) {
 													$$renderer.push("<!--[-->");
@@ -1496,7 +1496,24 @@ function _page($$renderer, $$props) {
 													$$renderer.push("<!--[-->");
 													Toggle_group_item($$renderer, {
 														class: "flex-1",
+														onclick: () => goto("/manage/trips/" + page.params.id + "/form"),
 														value: "b",
+														children: ($$renderer) => {
+															$$renderer.push(`<!---->Form`);
+														},
+														$$slots: { default: true }
+													});
+													$$renderer.push("<!--]-->");
+												} else {
+													$$renderer.push("<!--[!-->");
+													$$renderer.push("<!--]-->");
+												}
+												$$renderer.push(` `);
+												if (Toggle_group_item) {
+													$$renderer.push("<!--[-->");
+													Toggle_group_item($$renderer, {
+														class: "flex-1",
+														value: "c",
 														children: ($$renderer) => {
 															$$renderer.push(`<!---->Participants`);
 														},
