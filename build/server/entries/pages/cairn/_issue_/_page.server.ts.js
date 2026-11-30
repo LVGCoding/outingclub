@@ -1,5 +1,6 @@
 import { t as error } from "../../../../chunks/exports.js";
-import { a as slugFromName, i as getCairnArchive, n as drivePreviewUrl, r as driveViewUrl, t as driveDownloadUrl } from "../../../../chunks/cairn.js";
+import { a as drivePreviewUrl, o as driveViewUrl, r as driveDownloadUrl } from "../../../../chunks/drive.js";
+import { n as slugFromName, t as getCairnArchive } from "../../../../chunks/cairn.js";
 //#region src/routes/cairn/[issue]/+page.server.ts
 var load = async ({ params }) => {
 	const archive = await getCairnArchive();

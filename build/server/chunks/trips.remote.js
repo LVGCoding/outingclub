@@ -1,4 +1,4 @@
-import { _ as __exportAll, a as db, d as tripParticipants, f as tripStatusValid, i as hasPermission, l as participantStatusValid, m as user, n as getCurrentSession, p as trips, r as getCurrentUser, t as auth, u as tripLeaders } from "./auth.js";
+import { _ as __exportAll, d as tripLeaders, f as tripParticipants, h as user, i as hasPermission, m as trips, n as getCurrentSession, o as db, p as tripStatusValid, r as getCurrentUser, t as auth, u as participantStatusValid } from "./auth.js";
 import { c as getRequestEvent } from "./error.js";
 import { t as init_remote_functions } from "./remote-functions.js";
 import { a as command, n as query } from "./remote.js";
@@ -11,7 +11,7 @@ import { t as Icon } from "./Icon.js";
 import { t as Check } from "./check.js";
 import { n as Radio_group_item, t as Radio_group } from "./radio-group.js";
 import { t as Hidden_input } from "./hidden-input.js";
-import { n as Grip_vertical, t as Switch } from "./switch.js";
+import { n as Textarea, r as Grip_vertical, t as Switch } from "./switch.js";
 import { t as DraggableList } from "./DraggableList.js";
 import { and, eq, inArray, lt, or } from "drizzle-orm";
 import * as v from "valibot";
@@ -281,25 +281,6 @@ function Checkbox$1($$renderer, $$props) {
 			checked,
 			ref,
 			indeterminate
-		});
-	});
-}
-//#endregion
-//#region src/lib/components/ui/textarea/textarea.svelte
-function Textarea($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, value = void 0, class: className, "data-slot": dataSlot = "textarea", $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<textarea${attributes({
-			"data-slot": dataSlot,
-			class: clsx(cn("border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 aria-invalid:ring-3 md:text-sm flex field-sizing-content min-h-16 w-full outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50", className)),
-			...restProps
-		})}>`);
-		const $$body = escape_html(value);
-		if ($$body) $$renderer.push(`${$$body}`);
-		$$renderer.push(`</textarea>`);
-		bind_props($$props, {
-			ref,
-			value
 		});
 	});
 }
@@ -1212,6 +1193,6 @@ for (const [name, fn] of Object.entries(trips_remote_exports)) {
 	fn.__.name = name;
 }
 //#endregion
-export { updateUser as C, FormElement as D, updateUserPassword as E, Textarea as O, updateTripStatus as S, updateUserPaid as T, updateCurrentUser as _, getCurrentUserQuery as a, updateParticipantStatusBulk as b, getTripLeader as c, getTripsLeader as d, getUsers as f, trips_remote_exports as g, signUp as h, deleteUser as i, getTripParticipants as l, removeOldUsers as m, createTrip as n, getLeaders as o, removeLeader as p, deleteTrip as r, getTrip as s, addLeader as t, getTrips as u, updateFormElements as v, updateUserNotes as w, updateTrip as x, updateParticipantStatus as y };
+export { updateUser as C, FormElement as D, updateUserPassword as E, updateTripStatus as S, updateUserPaid as T, updateCurrentUser as _, getCurrentUserQuery as a, updateParticipantStatusBulk as b, getTripLeader as c, getTripsLeader as d, getUsers as f, trips_remote_exports as g, signUp as h, deleteUser as i, getTripParticipants as l, removeOldUsers as m, createTrip as n, getLeaders as o, removeLeader as p, deleteTrip as r, getTrip as s, addLeader as t, getTrips as u, updateFormElements as v, updateUserNotes as w, updateTrip as x, updateParticipantStatus as y };
 
 //# sourceMappingURL=trips.remote.js.map

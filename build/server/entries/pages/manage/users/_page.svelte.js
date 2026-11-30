@@ -5,15 +5,15 @@ import { t as Swal2 } from "../../../../chunks/utils.js";
 import "../../../../chunks/button2.js";
 import { n as renderSnippet, r as filterFn_includesString, t as DataTable, u as toast } from "../../../../chunks/DataTable.js";
 import { a as Select_item, r as Select_trigger, s as Select_content, t as Select } from "../../../../chunks/select.js";
-import { C as updateUser, E as updateUserPassword, O as Textarea, T as updateUserPaid, f as getUsers, i as deleteUser, m as removeOldUsers, w as updateUserNotes } from "../../../../chunks/trips.remote.js";
+import { C as updateUser, E as updateUserPassword, T as updateUserPaid, f as getUsers, i as deleteUser, m as removeOldUsers, w as updateUserNotes } from "../../../../chunks/trips.remote.js";
 import { a as Dialog_footer, i as Dialog_header, o as Dialog_description, r as Dialog_title, s as Dialog_content, t as Dialog } from "../../../../chunks/dialog.js";
-import { c as Dropdown_menu_item, l as Dropdown_menu_group, n as Dropdown_menu_trigger, o as Dropdown_menu_separator, s as Dropdown_menu_label, t as Dropdown_menu, u as Dropdown_menu_content } from "../../../../chunks/dropdown-menu.js";
+import { c as Dropdown_menu_label, d as Dropdown_menu_content, l as Dropdown_menu_item, n as Dropdown_menu, r as Dropdown_menu_trigger, s as Dropdown_menu_separator, t as Badge, u as Dropdown_menu_group } from "../../../../chunks/badge.js";
+import { n as Textarea } from "../../../../chunks/switch.js";
 import "../../../../chunks/input.js";
 import { t as ActionWrapper } from "../../../../chunks/ActionWrapper.js";
-import { a as Card_description, n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../chunks/card.js";
-import { t as Badge } from "../../../../chunks/badge.js";
-import { t as PhoneNumberInput } from "../../../../chunks/PhoneNumberInput.js";
 import "../../../../chunks/textarea.js";
+import { a as Card_description, n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../chunks/card.js";
+import { t as PhoneNumberInput } from "../../../../chunks/PhoneNumberInput.js";
 //#region src/routes/manage/users/+page.svelte
 function Role($$renderer, { role }) {
 	if (role === "admin") {

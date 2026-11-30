@@ -1,2 +1,2 @@
-import "./trips.remote.js";
+import "./switch.js";
 export {};

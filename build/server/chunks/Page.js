@@ -5,19 +5,18 @@ import { t as Button } from "./button.js";
 import { n as cn, t as Swal2 } from "./utils.js";
 import "./button2.js";
 import { a as Select_item, i as Select_label, n as Select_value, o as Select_group, r as Select_trigger, s as Select_content, t as Select } from "./select.js";
+import { n as FilePicker, t as Editor } from "./Editor.js";
 import { l as updatePage, o as getPageById } from "./page.remote.js";
-import { t as Editor } from "./Editor.js";
 import { d as CONTEXT_MENU_TRIGGER_ATTR, n as useId, p as Portal } from "./scroll-lock.js";
-import { d as Menu_item, f as ContextMenuTriggerState, h as MenuRootState, m as MenuMenuState, p as MenuContentState } from "./dropdown-menu.js";
+import { f as Menu_item, g as MenuRootState, h as MenuMenuState, m as MenuContentState, p as ContextMenuTriggerState, t as Badge } from "./badge.js";
 import { a as Floating_layer, i as getFloatingContentCSSVars, n as Popper_layer, r as Floating_layer_anchor, t as Popper_layer_force_mount } from "./popper-layer-force-mount.js";
 import { t as Separator } from "./separator.js";
-import { n as Grip_vertical, t as Switch } from "./switch.js";
+import { r as Grip_vertical, t as Switch } from "./switch.js";
 import { t as Icon } from "./Icon2.js";
 import { t as Grip_horizontal } from "./grip-horizontal.js";
 import { t as ActionWrapper } from "./ActionWrapper.js";
 import { a as Card_description, n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "./card.js";
 import { t as LexicalRenderer } from "./LexicalRenderer.js";
-import { t as Badge } from "./badge.js";
 import { r as invalidate } from "./navigation.js";
 //#region node_modules/@thisux/sveltednd/dist/stores/dnd.svelte.js
 var dndState = {
@@ -424,8 +423,21 @@ function Bio($$renderer, $$props) {
 							Card_content($$renderer, {
 								children: ($$renderer) => {
 									$$renderer.push(`<img class="w-full"${attr("src", bio.image)}${attr("alt", bio.title)}/> `);
-									if (editMode) $$renderer.push(`<!--[0-->Image Url: <input title="bio image url" class="rounded bg-card p-1" placeholder="bio image url"${attr("value", bio.image)}/>`);
-									else $$renderer.push("<!--[-1-->");
+									if (editMode) {
+										$$renderer.push(`<!--[0-->Image: `);
+										FilePicker($$renderer, {
+											types: ["images"],
+											placeholder: "bio image URL",
+											get value() {
+												return bio.image;
+											},
+											set value($$value) {
+												bio.image = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									} else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> `);
 									if (editMode) $$renderer.push(`<!--[0--><input title="name" class="rounded bg-card p-1" placeholder="name"${attr("value", bio.name)}/>`);
 									else $$renderer.push(`<!--[-1-->${escape_html(bio.name)}`);
@@ -680,24 +692,26 @@ function ImageLink($$renderer, $$props) {
 					$$renderer.push("<!--[0-->");
 					Grip_vertical($$renderer, { class: "drag-handle-item absolute top-1 left-1 bg-black" });
 				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> <a class="flex justify-center"${attr("href", img.href || void 0)}${attr("target", img.href ? "_blank" : void 0)}><img${attr("src", img.url)}${attr("alt", img.url)}/></a> `);
+				$$renderer.push(`<!--]--> <a class="flex justify-center"${attr("href", img.href || void 0)}${attr("target", img.href ? "_blank" : void 0)}><img${attr("src", img.url)}${attr("alt", img.url)}/></a> <div class="flex items-center gap-2">`);
 				Label($$renderer, {
+					class: "shrink-0",
 					children: ($$renderer) => {
-						$$renderer.push(`<!---->Image url: `);
-						Input($$renderer, {
-							get value() {
-								return img.url;
-							},
-							set value($$value) {
-								img.url = $$value;
-								$$settled = false;
-							}
-						});
-						$$renderer.push(`<!---->`);
+						$$renderer.push(`<!---->Image:`);
 					},
 					$$slots: { default: true }
 				});
 				$$renderer.push(`<!----> `);
+				FilePicker($$renderer, {
+					types: ["images", "backgrounds"],
+					get value() {
+						return img.url;
+					},
+					set value($$value) {
+						img.url = $$value;
+						$$settled = false;
+					}
+				});
+				$$renderer.push(`<!----></div> `);
 				Label($$renderer, {
 					children: ($$renderer) => {
 						$$renderer.push(`<!---->Link url: `);
@@ -733,91 +747,114 @@ function Pdf($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { pdf = void 0, editMode, rowIndex, props } = $$props;
 		let expanded = false;
-		if (Card) {
-			$$renderer.push("<!--[-->");
-			Card($$renderer, spread_props([props, {
-				class: "relative flex-1 p-0",
-				children: ($$renderer) => {
-					if (editMode) {
-						$$renderer.push("<!--[0-->");
-						Grip_vertical($$renderer, { class: "drag-handle-item absolute top-1 left-1" });
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> <div${attr_style(`border-color: ${stringify(PDF_CARD_COLOR)};`)} class="expand flex h-full w-full flex-col border-l-5 p-6 svelte-9lq5v6">`);
-					if (Card_header) {
-						$$renderer.push("<!--[-->");
-						Card_header($$renderer, {
-							class: "text-2xl",
-							children: ($$renderer) => {
-								if (Card_title) {
-									$$renderer.push("<!--[-->");
-									Card_title($$renderer, {
-										children: ($$renderer) => {
-											if (editMode) $$renderer.push(`<!--[0--><input title="title" class="rounded bg-card p-1" placeholder="title"${attr("value", pdf.title)}/>`);
-											else $$renderer.push(`<!--[-1-->${escape_html(pdf.title)}`);
-											$$renderer.push(`<!--]-->`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push("<!--]-->");
-								} else {
-									$$renderer.push("<!--[!-->");
-									$$renderer.push("<!--]-->");
-								}
-								$$renderer.push(` `);
-								if (Card_action) {
-									$$renderer.push("<!--[-->");
-									Card_action($$renderer, {
-										children: ($$renderer) => {
-											Button($$renderer, {
-												variant: "secondary",
-												onclick: () => expanded = !expanded,
-												children: ($$renderer) => {
-													$$renderer.push(`<!---->Expand/Collapse`);
-												},
-												$$slots: { default: true }
-											});
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push("<!--]-->");
-								} else {
-									$$renderer.push("<!--[!-->");
-									$$renderer.push("<!--]-->");
-								}
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-					$$renderer.push(` `);
-					if (Card_content) {
-						$$renderer.push("<!--[-->");
-						Card_content($$renderer, {
-							class: "expand",
-							children: ($$renderer) => {
-								if (editMode) $$renderer.push(`<!--[0-->Link: <input title="pdf link" class="rounded bg-card p-1" placeholder="pdf link"${attr("value", pdf.url)}/>`);
-								else $$renderer.push("<!--[-1-->");
-								$$renderer.push(`<!--]--> <a class="text-xl text-blue-500"${attr("href", pdf.url)} target="_blank">Download PDF</a> <iframe${attr_style(`max-height: ${stringify(expanded ? "1000px" : 0)};`)} class="expand h-250 svelte-9lq5v6"${attr("title", pdf.title)}${attr("src", pdf.url)}></iframe>`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-					$$renderer.push(`</div>`);
-				},
-				$$slots: { default: true }
-			}]));
-			$$renderer.push("<!--]-->");
-		} else {
-			$$renderer.push("<!--[!-->");
-			$$renderer.push("<!--]-->");
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Card) {
+				$$renderer.push("<!--[-->");
+				Card($$renderer, spread_props([props, {
+					class: "relative flex-1 p-0",
+					children: ($$renderer) => {
+						if (editMode) {
+							$$renderer.push("<!--[0-->");
+							Grip_vertical($$renderer, { class: "drag-handle-item absolute top-1 left-1" });
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--> <div${attr_style(`border-color: ${stringify(PDF_CARD_COLOR)};`)} class="expand flex h-full w-full flex-col border-l-5 p-6 svelte-9lq5v6">`);
+						if (Card_header) {
+							$$renderer.push("<!--[-->");
+							Card_header($$renderer, {
+								class: "text-2xl",
+								children: ($$renderer) => {
+									if (Card_title) {
+										$$renderer.push("<!--[-->");
+										Card_title($$renderer, {
+											children: ($$renderer) => {
+												if (editMode) $$renderer.push(`<!--[0--><input title="title" class="rounded bg-card p-1" placeholder="title"${attr("value", pdf.title)}/>`);
+												else $$renderer.push(`<!--[-1-->${escape_html(pdf.title)}`);
+												$$renderer.push(`<!--]-->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+									$$renderer.push(` `);
+									if (Card_action) {
+										$$renderer.push("<!--[-->");
+										Card_action($$renderer, {
+											children: ($$renderer) => {
+												Button($$renderer, {
+													variant: "secondary",
+													onclick: () => expanded = !expanded,
+													children: ($$renderer) => {
+														$$renderer.push(`<!---->Expand/Collapse`);
+													},
+													$$slots: { default: true }
+												});
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+						$$renderer.push(` `);
+						if (Card_content) {
+							$$renderer.push("<!--[-->");
+							Card_content($$renderer, {
+								class: "expand",
+								children: ($$renderer) => {
+									if (editMode) {
+										$$renderer.push(`<!--[0--><div class="flex items-center gap-2">PDF: `);
+										FilePicker($$renderer, {
+											types: ["pdfs"],
+											placeholder: "PDF URL",
+											get value() {
+												return pdf.url;
+											},
+											set value($$value) {
+												pdf.url = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!----></div>`);
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--> <a class="text-xl text-blue-500"${attr("href", pdf.url)} target="_blank">Download PDF</a> <iframe${attr_style(`max-height: ${stringify(expanded ? "1000px" : 0)};`)} class="expand h-250 svelte-9lq5v6"${attr("title", pdf.title)}${attr("src", pdf.url)}></iframe>`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+						$$renderer.push(`</div>`);
+					},
+					$$slots: { default: true }
+				}]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
 		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
 		bind_props($$props, { pdf });
 	});
 }

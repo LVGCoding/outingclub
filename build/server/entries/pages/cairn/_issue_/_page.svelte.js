@@ -4,6 +4,7 @@ import "../../../../chunks/button2.js";
 import { t as Icon } from "../../../../chunks/Icon.js";
 import { t as Chevron_left } from "../../../../chunks/chevron-left.js";
 import { t as Chevron_right } from "../../../../chunks/chevron-right.js";
+import { t as External_link } from "../../../../chunks/external-link.js";
 import { n as Card_title, o as Card_content, r as Card_header, t as Card } from "../../../../chunks/card.js";
 //#region node_modules/@lucide/svelte/dist/icons/download.svelte
 function Download($$renderer, $$props) {
@@ -15,20 +16,6 @@ function Download($$renderer, $$props) {
 			["path", { "d": "M12 15V3" }],
 			["path", { "d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }],
 			["path", { "d": "m7 10 5 5 5-5" }]
-		]
-	} }]));
-}
-//#endregion
-//#region node_modules/@lucide/svelte/dist/icons/external-link.svelte
-function External_link($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: {
-		"name": "external-link",
-		"size": 24,
-		"node": [
-			["path", { "d": "M15 3h6v6" }],
-			["path", { "d": "M10 14 21 3" }],
-			["path", { "d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }]
 		]
 	} }]));
 }

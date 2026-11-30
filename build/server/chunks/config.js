@@ -69,6 +69,10 @@ var variables = defineEnvVars({
 		description: "Google API key with the Google Drive API enabled. Used to list the public Cairn archive folder. Optional: the Cairn page shows a notice if unset.",
 		schema: (value) => value || void 0
 	},
+	DRIVE_FILES_FOLDER_ID: {
+		description: "ID of the Google Drive folder holding site files, with subfolders Images, Backgrounds, PDFs and Goofy. Must be shared as \"Anyone with the link can view\". Optional: without it only uploaded files are used.",
+		schema: (value) => value || void 0
+	},
 	CAIRN_FOLDER_ID: {
 		description: "ID of the Google Drive folder holding Cairn issues (the part after /folders/ in its URL). The folder must be shared as \"Anyone with the link can view\".",
 		schema: (value) => value || void 0
@@ -133,6 +137,7 @@ function set_env(env) {
 	dynamic_private_env.BETTER_AUTH_SECRET = validate(variables, env.BETTER_AUTH_SECRET, "BETTER_AUTH_SECRET", issues);
 	dynamic_private_env.UPLOAD_DIR = validate(variables, env.UPLOAD_DIR, "UPLOAD_DIR", issues);
 	dynamic_private_env.GOOGLE_API_KEY = validate(variables, env.GOOGLE_API_KEY, "GOOGLE_API_KEY", issues);
+	dynamic_private_env.DRIVE_FILES_FOLDER_ID = validate(variables, env.DRIVE_FILES_FOLDER_ID, "DRIVE_FILES_FOLDER_ID", issues);
 	dynamic_private_env.CAIRN_FOLDER_ID = validate(variables, env.CAIRN_FOLDER_ID, "CAIRN_FOLDER_ID", issues);
 	handle_issues(issues);
 }

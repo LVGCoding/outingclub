@@ -4,7 +4,6 @@ import { A as createBitsAttrs, B as mergeProps, D as boolToStr, E as boolToEmpty
 import { i as tv } from "./button.js";
 import { n as cn } from "./utils.js";
 import { t as RovingFocusGroup } from "./roving-focus-group.js";
-import "./badge.js";
 //#region node_modules/bits-ui/dist/bits/toggle-group/toggle-group.svelte.js
 var toggleGroupAttrs = createBitsAttrs({
 	component: "toggle-group",

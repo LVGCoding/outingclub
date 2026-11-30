@@ -1,4 +1,4 @@
-import { i as getCairnArchive } from "../../../chunks/cairn.js";
+import { t as getCairnArchive } from "../../../chunks/cairn.js";
 //#region src/routes/cairn/+page.server.ts
 var load = async () => {
 	const archive = await getCairnArchive();

@@ -1,4 +1,4 @@
-import { a as bind_props, h as spread_props, m as slot, o as derived, p as sanitize_props, r as attributes, u as props_id } from "./server2.js";
+import { Pt as clsx, Ut as escape_html, a as bind_props, h as spread_props, m as slot, o as derived, p as sanitize_props, r as attributes, u as props_id } from "./server2.js";
 import { A as createBitsAttrs, B as mergeProps, D as boolToStr, E as boolToEmptyStrOrUndef, F as attachRef, M as getDataChecked, i as noop, j as getAriaChecked, k as boolToTrueOrUndef, q as boxWith, r as createId, z as Context } from "./label.js";
 import { n as cn } from "./utils.js";
 import { t as Hidden_input } from "./hidden-input.js";
@@ -320,6 +320,25 @@ function Grip_vertical($$renderer, $$props) {
 	]));
 }
 //#endregion
+//#region src/lib/components/ui/textarea/textarea.svelte
+function Textarea($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, value = void 0, class: className, "data-slot": dataSlot = "textarea", $$slots, $$events, ...restProps } = $$props;
+		$$renderer.push(`<textarea${attributes({
+			"data-slot": dataSlot,
+			class: clsx(cn("border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 aria-invalid:ring-3 md:text-sm flex field-sizing-content min-h-16 w-full outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50", className)),
+			...restProps
+		})}>`);
+		const $$body = escape_html(value);
+		if ($$body) $$renderer.push(`${$$body}`);
+		$$renderer.push(`</textarea>`);
+		bind_props($$props, {
+			ref,
+			value
+		});
+	});
+}
+//#endregion
 //#region src/lib/components/ui/switch/switch.svelte
 function Switch($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -386,6 +405,6 @@ function Switch($$renderer, $$props) {
 	});
 }
 //#endregion
-export { Grip_vertical as n, Switch as t };
+export { Textarea as n, Grip_vertical as r, Switch as t };
 
 //# sourceMappingURL=switch.js.map

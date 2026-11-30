@@ -10,7 +10,7 @@ import { t as Icon } from "../../chunks/Icon.js";
 import { t as Chevron_down } from "../../chunks/chevron-down.js";
 import { t as Chevron_right } from "../../chunks/chevron-right.js";
 import { n as setFileContext } from "../../chunks/fileState.js";
-import { n as getFiles } from "../../chunks/files.remote.js";
+import { r as getFiles } from "../../chunks/files.remote.js";
 //#region node_modules/mode-watcher/node_modules/runed/dist/internal/configurable-globals.js
 var defaultWindow$1 = void 0;
 //#endregion

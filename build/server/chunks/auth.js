@@ -1,18 +1,18 @@
 import "./internal.js";
 import { c as getRequestEvent } from "./error.js";
 import "./remote.js";
-import { a as ORIGIN, r as DATABASE_URL, t as BETTER_AUTH_SECRET } from "./private.js";
+import { o as ORIGIN, r as DATABASE_URL, t as BETTER_AUTH_SECRET } from "./private.js";
 import { $ as isProduction, A as unknown, B as ValidationError$1, C as number, D as strictObject, E as record, F as getAuthTables, G as __getBetterAuthGlobal, H as createLogger, I as APIError, J as ENV, K as __getCurrentEndpointContext, L as BetterAuthError, M as _coercedBoolean, N as _coercedString, O as string$1, P as validate, Q as isDevelopment, R as APIError$1, S as looseObject, T as optional, U as logger, V as kAPIErrorHeaderSymbol, W as shouldPublishLog, X as getBooleanEnvVar, Y as env, Z as getEnvVar, _ as date, a as ATTR_DB_COLLECTION_NAME, b as ipv6, c as safeJSONParse, d as ZodOptional, et as isTest, f as ZodString, g as boolean$1, h as array, i as createWithSpan, j as xor, k as union, l as ZodBoolean, m as any, n as generateId$1, o as ATTR_HTTP_RESPONSE_STATUS_CODE, p as _enum, q as getBetterAuthVersion, r as createRandomStringGenerator, s as ATTR_HTTP_ROUTE, t as createAdapterFactory, u as ZodObject, v as email, w as object, x as literal, y as ipv4, z as BetterCallError } from "./factory.js";
+import { drizzle } from "drizzle-orm/libsql";
+import { createClient } from "@libsql/client";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { Column, Table, and, asc, count, desc, eq, getTableColumns, gt, gte, ilike, inArray, is, isNotNull, isNull, like, lt, lte, ne, notInArray, or, relations, sql } from "drizzle-orm";
+import * as v from "valibot";
 import { randomBytes, scrypt } from "node:crypto";
 import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { Column, Table, and, asc, count, desc, eq, getTableColumns, gt, gte, ilike, inArray, is, isNotNull, isNull, like, lt, lte, ne, notInArray, or, relations, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/libsql";
-import { createClient } from "@libsql/client";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import * as v from "valibot";
 //#region \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod), cb = null), mod.exports);
@@ -25,6 +25,193 @@ var __exportAll = (all, no_symbols) => {
 	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return target;
 };
+//#endregion
+//#region src/lib/server/db/auth.schema.ts
+var user = sqliteTable("user", {
+	id: text("id").primaryKey(),
+	name: text("name").notNull(),
+	email: text("email").notNull().unique(),
+	emailVerified: integer("email_verified", { mode: "boolean" }).default(false).notNull(),
+	image: text("image"),
+	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).$onUpdate(() => /* @__PURE__ */ new Date()).notNull(),
+	role: text("role"),
+	banned: integer("banned", { mode: "boolean" }).default(false),
+	banReason: text("ban_reason"),
+	banExpires: integer("ban_expires", { mode: "timestamp_ms" }),
+	phoneNumber: text("phone_number").notNull(),
+	yearJoined: integer("year_joined").default(2e3).notNull(),
+	notes: text("notes").default("").notNull(),
+	paidDuesEnd: text("paid_dues_end").default("2010/12").notNull(),
+	lastLogin: integer("last_login", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
+	emergencyContact: text("emergency_contact").default("Test").notNull(),
+	emergencyContactNumber: text("emergency_contact_number").default("000-000-0000").notNull()
+});
+var session = sqliteTable("session", {
+	id: text("id").primaryKey(),
+	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+	token: text("token").notNull().unique(),
+	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$onUpdate(() => /* @__PURE__ */ new Date()).notNull(),
+	ipAddress: text("ip_address"),
+	userAgent: text("user_agent"),
+	userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+	impersonatedBy: text("impersonated_by")
+}, (table) => [index("session_userId_idx").on(table.userId)]);
+var account = sqliteTable("account", {
+	id: text("id").primaryKey(),
+	accountId: text("account_id").notNull(),
+	providerId: text("provider_id").notNull(),
+	userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+	accessToken: text("access_token"),
+	refreshToken: text("refresh_token"),
+	idToken: text("id_token"),
+	accessTokenExpiresAt: integer("access_token_expires_at", { mode: "timestamp_ms" }),
+	refreshTokenExpiresAt: integer("refresh_token_expires_at", { mode: "timestamp_ms" }),
+	scope: text("scope"),
+	password: text("password"),
+	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
+}, (table) => [index("account_userId_idx").on(table.userId)]);
+var verification = sqliteTable("verification", {
+	id: text("id").primaryKey(),
+	identifier: text("identifier").notNull(),
+	value: text("value").notNull(),
+	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
+	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
+}, (table) => [index("verification_identifier_idx").on(table.identifier)]);
+relations(user, ({ many }) => ({
+	sessions: many(session),
+	accounts: many(account)
+}));
+var sessionRelations = relations(session, ({ one }) => ({ user: one(user, {
+	fields: [session.userId],
+	references: [user.id]
+}) }));
+var accountRelations = relations(account, ({ one }) => ({ user: one(user, {
+	fields: [account.userId],
+	references: [user.id]
+}) }));
+//#endregion
+//#region src/lib/server/db/schema.ts
+var schema_exports = /* @__PURE__ */ __exportAll({
+	account: () => account,
+	accountRelations: () => accountRelations,
+	fileTypeValid: () => fileTypeValid,
+	files: () => files,
+	pageCategoryValid: () => pageCategoryValid,
+	pages: () => pages,
+	participantStatusValid: () => participantStatusValid,
+	session: () => session,
+	sessionRelations: () => sessionRelations,
+	tripLeaders: () => tripLeaders,
+	tripLeadersRelations: () => tripLeadersRelations,
+	tripParticipants: () => tripParticipants,
+	tripParticipantsRelations: () => tripParticipantsRelations,
+	tripRelations: () => tripRelations,
+	tripStatusValid: () => tripStatusValid,
+	trips: () => trips,
+	user: () => user,
+	userRelations: () => userRelations,
+	verification: () => verification
+});
+var trips = sqliteTable("trips", {
+	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	title: text("title").notNull(),
+	activity: text("activity").notNull(),
+	description: text("description").notNull(),
+	time: integer("time", { mode: "timestamp_ms" }).notNull(),
+	status: text("status", { enum: [
+		"hidden",
+		"pending",
+		"completed",
+		"cancelled"
+	] }).notNull().default("hidden"),
+	formElements: text("form_elements", { mode: "json" }),
+	password: text("password")
+});
+var tripStatusValid = v.picklist(trips.status.enumValues);
+var tripLeaders = sqliteTable("trip_leaders", {
+	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	tripId: text("trip_id").notNull().references(() => trips.id),
+	userId: text("user_id").notNull().references(() => user.id)
+});
+var tripParticipants = sqliteTable("trip_participants", {
+	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	tripId: text("trip_id").notNull().references(() => trips.id),
+	userId: text("user_id").notNull().references(() => user.id),
+	status: text("status", { enum: [
+		"pending",
+		"accepted",
+		"declined",
+		"cancelled",
+		"attended",
+		"no_show"
+	] }).notNull().default("pending"),
+	formData: text("form_data", { mode: "json" })
+});
+var participantStatusValid = v.picklist(tripParticipants.status.enumValues);
+var pages = sqliteTable("pages", {
+	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	title: text("title").notNull(),
+	content: text("content", { mode: "json" }).notNull(),
+	link: integer("link", { mode: "boolean" }).default(false),
+	pageCategory: text("page_category", { enum: [
+		"activity",
+		"club",
+		"main",
+		"social"
+	] }).notNull(),
+	path: text("path").notNull(),
+	order: integer("order").notNull().default(1)
+});
+var pageCategoryValid = v.picklist(pages.pageCategory.enumValues);
+var tripRelations = relations(trips, ({ many }) => ({
+	leaders: many(tripLeaders),
+	tripParticipants: many(tripParticipants)
+}));
+var tripParticipantsRelations = relations(tripParticipants, ({ one }) => ({
+	trips: one(trips, {
+		fields: [tripParticipants.tripId],
+		references: [trips.id]
+	}),
+	users: one(user, {
+		fields: [tripParticipants.userId],
+		references: [user.id]
+	})
+}));
+var tripLeadersRelations = relations(tripLeaders, ({ one }) => ({
+	trips: one(trips, {
+		fields: [tripLeaders.tripId],
+		references: [trips.id]
+	}),
+	users: one(user, {
+		fields: [tripLeaders.userId],
+		references: [user.id]
+	})
+}));
+var userRelations = relations(user, ({ many }) => ({
+	leaders: many(tripLeaders),
+	tripParticipants: many(tripParticipants)
+}));
+var files = sqliteTable("files", {
+	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+	name: text("name").notNull(),
+	url: text("url").notNull(),
+	type: text("type", { enum: [
+		"images",
+		"backgrounds",
+		"pdfs",
+		"goofyImages"
+	] }).notNull()
+});
+var fileTypeValid = v.picklist(files.type.enumValues);
+//#endregion
+//#region src/lib/server/db/index.ts
+if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
+var client = createClient({ url: DATABASE_URL });
+var db = drizzle(client, { schema: schema_exports });
 //#endregion
 //#region node_modules/better-auth/dist/utils/wildcard.mjs
 /**
@@ -20171,193 +20358,6 @@ var sveltekitCookies = (getRequestEvent) => {
 	};
 };
 //#endregion
-//#region src/lib/server/db/auth.schema.ts
-var user = sqliteTable("user", {
-	id: text("id").primaryKey(),
-	name: text("name").notNull(),
-	email: text("email").notNull().unique(),
-	emailVerified: integer("email_verified", { mode: "boolean" }).default(false).notNull(),
-	image: text("image"),
-	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
-	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).$onUpdate(() => /* @__PURE__ */ new Date()).notNull(),
-	role: text("role"),
-	banned: integer("banned", { mode: "boolean" }).default(false),
-	banReason: text("ban_reason"),
-	banExpires: integer("ban_expires", { mode: "timestamp_ms" }),
-	phoneNumber: text("phone_number").notNull(),
-	yearJoined: integer("year_joined").default(2e3).notNull(),
-	notes: text("notes").default("").notNull(),
-	paidDuesEnd: text("paid_dues_end").default("2010/12").notNull(),
-	lastLogin: integer("last_login", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
-	emergencyContact: text("emergency_contact").default("Test").notNull(),
-	emergencyContactNumber: text("emergency_contact_number").default("000-000-0000").notNull()
-});
-var session = sqliteTable("session", {
-	id: text("id").primaryKey(),
-	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-	token: text("token").notNull().unique(),
-	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
-	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$onUpdate(() => /* @__PURE__ */ new Date()).notNull(),
-	ipAddress: text("ip_address"),
-	userAgent: text("user_agent"),
-	userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-	impersonatedBy: text("impersonated_by")
-}, (table) => [index("session_userId_idx").on(table.userId)]);
-var account = sqliteTable("account", {
-	id: text("id").primaryKey(),
-	accountId: text("account_id").notNull(),
-	providerId: text("provider_id").notNull(),
-	userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-	accessToken: text("access_token"),
-	refreshToken: text("refresh_token"),
-	idToken: text("id_token"),
-	accessTokenExpiresAt: integer("access_token_expires_at", { mode: "timestamp_ms" }),
-	refreshTokenExpiresAt: integer("refresh_token_expires_at", { mode: "timestamp_ms" }),
-	scope: text("scope"),
-	password: text("password"),
-	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
-	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
-}, (table) => [index("account_userId_idx").on(table.userId)]);
-var verification = sqliteTable("verification", {
-	id: text("id").primaryKey(),
-	identifier: text("identifier").notNull(),
-	value: text("value").notNull(),
-	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-	createdAt: integer("created_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
-	updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
-}, (table) => [index("verification_identifier_idx").on(table.identifier)]);
-relations(user, ({ many }) => ({
-	sessions: many(session),
-	accounts: many(account)
-}));
-var sessionRelations = relations(session, ({ one }) => ({ user: one(user, {
-	fields: [session.userId],
-	references: [user.id]
-}) }));
-var accountRelations = relations(account, ({ one }) => ({ user: one(user, {
-	fields: [account.userId],
-	references: [user.id]
-}) }));
-//#endregion
-//#region src/lib/server/db/schema.ts
-var schema_exports = /* @__PURE__ */ __exportAll({
-	account: () => account,
-	accountRelations: () => accountRelations,
-	fileTypeValid: () => fileTypeValid,
-	files: () => files,
-	pageCategoryValid: () => pageCategoryValid,
-	pages: () => pages,
-	participantStatusValid: () => participantStatusValid,
-	session: () => session,
-	sessionRelations: () => sessionRelations,
-	tripLeaders: () => tripLeaders,
-	tripLeadersRelations: () => tripLeadersRelations,
-	tripParticipants: () => tripParticipants,
-	tripParticipantsRelations: () => tripParticipantsRelations,
-	tripRelations: () => tripRelations,
-	tripStatusValid: () => tripStatusValid,
-	trips: () => trips,
-	user: () => user,
-	userRelations: () => userRelations,
-	verification: () => verification
-});
-var trips = sqliteTable("trips", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-	title: text("title").notNull(),
-	activity: text("activity").notNull(),
-	description: text("description").notNull(),
-	time: integer("time", { mode: "timestamp_ms" }).notNull(),
-	status: text("status", { enum: [
-		"hidden",
-		"pending",
-		"completed",
-		"cancelled"
-	] }).notNull().default("hidden"),
-	formElements: text("form_elements", { mode: "json" }),
-	password: text("password")
-});
-var tripStatusValid = v.picklist(trips.status.enumValues);
-var tripLeaders = sqliteTable("trip_leaders", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-	tripId: text("trip_id").notNull().references(() => trips.id),
-	userId: text("user_id").notNull().references(() => user.id)
-});
-var tripParticipants = sqliteTable("trip_participants", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-	tripId: text("trip_id").notNull().references(() => trips.id),
-	userId: text("user_id").notNull().references(() => user.id),
-	status: text("status", { enum: [
-		"pending",
-		"accepted",
-		"declined",
-		"cancelled",
-		"attended",
-		"no_show"
-	] }).notNull().default("pending"),
-	formData: text("form_data", { mode: "json" })
-});
-var participantStatusValid = v.picklist(tripParticipants.status.enumValues);
-var pages = sqliteTable("pages", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-	title: text("title").notNull(),
-	content: text("content", { mode: "json" }).notNull(),
-	link: integer("link", { mode: "boolean" }).default(false),
-	pageCategory: text("page_category", { enum: [
-		"activity",
-		"club",
-		"main",
-		"social"
-	] }).notNull(),
-	path: text("path").notNull(),
-	order: integer("order").notNull().default(1)
-});
-var pageCategoryValid = v.picklist(pages.pageCategory.enumValues);
-var tripRelations = relations(trips, ({ many }) => ({
-	leaders: many(tripLeaders),
-	tripParticipants: many(tripParticipants)
-}));
-var tripParticipantsRelations = relations(tripParticipants, ({ one }) => ({
-	trips: one(trips, {
-		fields: [tripParticipants.tripId],
-		references: [trips.id]
-	}),
-	users: one(user, {
-		fields: [tripParticipants.userId],
-		references: [user.id]
-	})
-}));
-var tripLeadersRelations = relations(tripLeaders, ({ one }) => ({
-	trips: one(trips, {
-		fields: [tripLeaders.tripId],
-		references: [trips.id]
-	}),
-	users: one(user, {
-		fields: [tripLeaders.userId],
-		references: [user.id]
-	})
-}));
-var userRelations = relations(user, ({ many }) => ({
-	leaders: many(tripLeaders),
-	tripParticipants: many(tripParticipants)
-}));
-var files = sqliteTable("files", {
-	id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-	name: text("name").notNull(),
-	url: text("url").notNull(),
-	type: text("type", { enum: [
-		"images",
-		"backgrounds",
-		"pdfs",
-		"goofyImages"
-	] }).notNull()
-});
-var fileTypeValid = v.picklist(files.type.enumValues);
-//#endregion
-//#region src/lib/server/db/index.ts
-if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
-var client = createClient({ url: DATABASE_URL });
-var db = drizzle(client, { schema: schema_exports });
-//#endregion
 //#region node_modules/better-auth/dist/plugins/access/access.mjs
 function unknownResourceResponse(requestedResource) {
 	return {
@@ -21679,6 +21679,6 @@ async function hasPermission(perms, userId) {
 	} })).success;
 }
 //#endregion
-export { __exportAll as _, db as a, pages as c, tripParticipants as d, tripStatusValid as f, __commonJSMin as g, svelteKitHandler as h, hasPermission as i, participantStatusValid as l, user as m, getCurrentSession as n, files as o, trips as p, getCurrentUser as r, pageCategoryValid as s, auth as t, tripLeaders as u };
+export { __exportAll as _, svelteKitHandler as a, pageCategoryValid as c, tripLeaders as d, tripParticipants as f, __commonJSMin as g, user as h, hasPermission as i, pages as l, trips as m, getCurrentSession as n, db as o, tripStatusValid as p, getCurrentUser as r, files as s, auth as t, participantStatusValid as u };
 
 //# sourceMappingURL=auth.js.map

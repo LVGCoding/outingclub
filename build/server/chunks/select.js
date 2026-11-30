@@ -8,6 +8,7 @@ import { t as Check } from "./check.js";
 import { t as Chevron_down } from "./chevron-down.js";
 import { t as Hidden_input } from "./hidden-input.js";
 import { g as DOMContext, h as PresenceManager, p as Portal, y as afterTick } from "./scroll-lock.js";
+import { t as afterSleep } from "./after-sleep.js";
 import { a as forward, c as next, l as prev, n as boxAutoReset, o as getNextMatch, r as backward, t as DOMTypeahead } from "./dom-typeahead.svelte.js";
 import { a as Floating_layer, i as getFloatingContentCSSVars, n as Popper_layer, r as Floating_layer_anchor, t as Popper_layer_force_mount } from "./popper-layer-force-mount.js";
 import "./separator.js";
@@ -19,14 +20,6 @@ function Chevron_up($$renderer, $$props) {
 		"size": 24,
 		"node": [["path", { "d": "m18 15-6-6-6 6" }]]
 	} }]));
-}
-//#endregion
-//#region node_modules/svelte-toolbelt/dist/utils/after-sleep.js
-/**
-* A utility function that executes a callback after a specified number of milliseconds.
-*/
-function afterSleep(ms, cb) {
-	return setTimeout(cb, ms);
 }
 //#endregion
 //#region node_modules/bits-ui/dist/internal/data-typeahead.svelte.js
@@ -1997,6 +1990,6 @@ function Select($$renderer, $$props) {
 	});
 }
 //#endregion
-export { Select_item as a, afterSleep as c, Select_label as i, Select_value as n, Select_group as o, Select_trigger as r, Select_content as s, Select as t };
+export { Select_item as a, Select_label as i, Select_value as n, Select_group as o, Select_trigger as r, Select_content as s, Select as t };
 
 //# sourceMappingURL=select.js.map

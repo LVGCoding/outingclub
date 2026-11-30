@@ -1,22 +1,6 @@
-import { Nt as attr, Ut as escape_html, c as ensure_array_like, h as spread_props, l as head, v as stringify } from "../../../chunks/server2.js";
-import { t as Icon } from "../../../chunks/Icon.js";
+import { Nt as attr, Ut as escape_html, c as ensure_array_like, l as head, v as stringify } from "../../../chunks/server2.js";
+import { t as File_text } from "../../../chunks/file-text.js";
 import { n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../chunks/card.js";
-//#region node_modules/@lucide/svelte/dist/icons/file-text.svelte
-function File_text($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: {
-		"name": "file-text",
-		"size": 24,
-		"node": [
-			["path", { "d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" }],
-			["path", { "d": "M14 2v5a1 1 0 0 0 1 1h5" }],
-			["path", { "d": "M10 9H8" }],
-			["path", { "d": "M16 13H8" }],
-			["path", { "d": "M16 17H8" }]
-		]
-	} }]));
-}
-//#endregion
 //#region src/routes/cairn/+page.svelte
 function _page($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {

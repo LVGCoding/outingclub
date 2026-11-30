@@ -8,14 +8,14 @@ import { t as page } from "../../../../../../chunks/state.js";
 import { a as Table_row, c as Table_cell, i as Table, l as Table_body, n as renderSnippet, o as Table_header, r as filterFn_includesString, s as Table_head, t as DataTable, u as toast } from "../../../../../../chunks/DataTable.js";
 import { a as Select_item, n as Select_value, r as Select_trigger, s as Select_content, t as Select } from "../../../../../../chunks/select.js";
 import { b as updateParticipantStatusBulk, l as getTripParticipants, y as updateParticipantStatus } from "../../../../../../chunks/trips.remote.js";
-import { c as Dropdown_menu_item, l as Dropdown_menu_group, n as Dropdown_menu_trigger, s as Dropdown_menu_label, t as Dropdown_menu, u as Dropdown_menu_content } from "../../../../../../chunks/dropdown-menu.js";
+import { c as Dropdown_menu_label, d as Dropdown_menu_content, l as Dropdown_menu_item, n as Dropdown_menu, r as Dropdown_menu_trigger, t as Badge, u as Dropdown_menu_group } from "../../../../../../chunks/badge.js";
 import { t as Separator } from "../../../../../../chunks/separator.js";
 import { n as Toggle_group, t as Toggle_group_item } from "../../../../../../chunks/toggle-group.js";
 import { t as Icon } from "../../../../../../chunks/Icon2.js";
 import { t as ActionWrapper } from "../../../../../../chunks/ActionWrapper.js";
 import { n as Card_title, o as Card_content, r as Card_header, t as Card } from "../../../../../../chunks/card.js";
-import { t as Badge } from "../../../../../../chunks/badge.js";
 import { n as goto } from "../../../../../../chunks/navigation.js";
+import "../../../../../../chunks/badge2.js";
 //#region node_modules/bits-ui/dist/bits/progress/progress.svelte.js
 var progressAttrs = createBitsAttrs({
 	component: "progress",

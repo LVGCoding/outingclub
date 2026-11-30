@@ -1,4 +1,4 @@
-import { _ as __exportAll, a as db, c as pages, i as hasPermission, s as pageCategoryValid } from "./auth.js";
+import { _ as __exportAll, c as pageCategoryValid, i as hasPermission, l as pages, o as db } from "./auth.js";
 import "./error.js";
 import { t as init_remote_functions } from "./remote-functions.js";
 import { a as command, n as query } from "./remote.js";

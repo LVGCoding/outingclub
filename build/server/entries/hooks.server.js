@@ -1,4 +1,4 @@
-import { h as svelteKitHandler, t as auth } from "../chunks/auth.js";
+import { a as svelteKitHandler, t as auth } from "../chunks/auth.js";
 import { t as building } from "../chunks/server.js";
 import { rt as record_span } from "../chunks/internal.js";
 import { d as with_request_store, l as get_request_store, s as merge_tracing } from "../chunks/error.js";
@@ -139,6 +139,7 @@ function sequence(...handlers) {
 //#endregion
 //#region src/hooks.server.ts
 var handleBetterAuth = async ({ event, resolve }) => {
+	if (event.url.pathname.startsWith("/drive/")) return resolve(event);
 	const session = await auth.api.getSession({ headers: event.request.headers });
 	if (session) {
 		event.locals.session = session.session;
