@@ -7,13 +7,13 @@
 </script>
 
 <svelte:head>
-	<title>The Cairn Archive</title>
+	<title>The Cairn</title>
 </svelte:head>
 
 <div class="flex flex-col items-center gap-4 py-4">
 	<Card.Root class="w-[98%] p-4 lg:w-[80%]">
 		<Card.Header>
-			<Card.Title>The Cairn Archive</Card.Title>
+			<Card.Title>The Cairn</Card.Title>
 			{#if data.configured && data.count}
 				<Card.Action>
 					<span class="rounded-full border px-3 py-1 text-sm">{data.count} issues</span>

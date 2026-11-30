@@ -11,7 +11,6 @@
 	let column = $state(2);
 	const onClick = () => {
 		insertTable($activeEditor, (column || 2).toString(), (row || 2).toString(), false);
-		close();
 	};
 </script>
 

@@ -19,6 +19,7 @@
 		SKIP_SCROLL_INTO_VIEW_TAG
 	} from 'lexical';
 	import { getEditor } from 'svelte-lexical';
+	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Portal from './Portal.svelte';
 
@@ -59,7 +60,12 @@
 			.join(';');
 	}
 
-	$effect(() => {
+	// Registered untracked: Lexical calls these listeners synchronously while registering (and the
+	// transform re-processes existing tables), so tracking them made this effect re-run forever
+	// on any content that already contained a table.
+	$effect(() => untrack(registerTableListeners));
+
+	function registerTableListeners() {
 		const tableKeys = new SvelteSet<NodeKey>();
 		return mergeRegister(
 			editor.registerMutationListener(TableNode, (nodeMutations) => {
@@ -87,7 +93,7 @@
 				return tableNode;
 			})
 		);
-	});
+	}
 
 	$effect(() => {
 		if (!hasTable) {

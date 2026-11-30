@@ -49,7 +49,7 @@
 		InsertColumnsDialog
 	} from 'svelte-lexical';
 	import { theme } from 'svelte-lexical/dist/themes/default';
-	import { onMount, type ComponentProps } from 'svelte';
+	import { onMount, untrack, type ComponentProps } from 'svelte';
 	import ColorpickerText from './colorpicker/ColorpickerText.svelte';
 	import ColorPickerBack from './colorpicker/ColorPickerBack.svelte';
 	import { browser } from '$app/env';
@@ -110,20 +110,19 @@
 	};
 
 	let editorContainer: HTMLDivElement | undefined = $state();
-	let change = false;
 	let composer: Composer | undefined = $state();
+	// The content the editor currently holds (loaded via initialConfig, or last emitted by onChange).
+	let editorContent = content;
 	$effect(() => {
 		if (!composer) return;
-		const currentContent = content; // Establish dependency on content
-		if (!change) {
-			const editor = composer.getEditor();
-			if (!currentContent) {
-				editor.setEditorState(editor.parseEditorState(defaultText));
-			} else {
-				editor.setEditorState(editor.parseEditorState(currentContent));
-			}
-		}
-		change = false;
+		const currentContent = content; // The only dependency: reload when the parent changes it
+		if (currentContent === editorContent) return;
+		editorContent = currentContent;
+		const editor = composer.getEditor();
+		// Untracked: setEditorState synchronously runs plugin listeners (e.g. the table plugins)
+		// that read and write Svelte state. Tracking those made this effect re-run and reload the
+		// content forever whenever it contained a table.
+		untrack(() => editor.setEditorState(editor.parseEditorState(currentContent || defaultText)));
 	});
 
 	function fixDropdown(el: HTMLDivElement) {
@@ -155,7 +154,8 @@
 	$effect(() => {
 		if (!composer) return;
 		const editor = composer.getEditor();
-		editor.setEditable(editable ?? false);
+		const isEditable = editable ?? false;
+		untrack(() => editor.setEditable(isEditable));
 	});
 	$effect(() => {
 		if (!composer) return;
@@ -241,8 +241,7 @@
 					onChange={(e) => {
 						let string = JSON.stringify(e.toJSON());
 
-						content = string.replace(/’/g, "'");
-						change = true;
+						content = editorContent = string.replace(/’/g, "'");
 						if (onChange) onChange(string);
 					}} />
 			</div>
