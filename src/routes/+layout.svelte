@@ -43,6 +43,16 @@
 		}
 	});
 	setFileContext(fileState);
+
+	// The phone menu and its dropdowns are CSS checkbox toggles; untick them all when a link is tapped.
+	function closeMenuOnLinkClick(event: MouseEvent) {
+		if (!(event.target as Element).closest('a[href]')) return;
+		for (const box of document.querySelectorAll<HTMLInputElement>(
+			'#menu-toggle, input.dropdown-menu-toggle'
+		)) {
+			box.checked = false;
+		}
+	}
 	await fileState.refetch();
 	// svelte-ignore state_referenced_locally
 	let seededRand = mulberry32(data.seed);
@@ -181,7 +191,11 @@
 	</label>
 	<input class="hidden" type="checkbox" id="menu-toggle" />
 
-	<div class="hidden w-full lg:flex lg:w-auto lg:items-center" id="menu">
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div
+		class="hidden w-full lg:flex lg:w-auto lg:items-center"
+		id="menu"
+		onclick={closeMenuOnLinkClick}>
 		<nav>
 			<ul
 				class="items-center justify-between pt-4 text-sm leading-[25px] font-normal text-foreground lg:flex lg:pt-0">
