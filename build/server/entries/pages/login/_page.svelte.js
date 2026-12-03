@@ -1,4 +1,4 @@
-import { Ut as escape_html, a as bind_props, h as spread_props, o as derived, r as attributes, u as props_id } from "../../../chunks/server2.js";
+import { Nt as attr, Ut as escape_html, a as bind_props, h as spread_props, o as derived, r as attributes, u as props_id } from "../../../chunks/server2.js";
 import { n as SvelteMap } from "../../../chunks/index-server.js";
 import { A as createBitsAttrs, B as mergeProps, D as boolToStr, E as boolToEmptyStrOrUndef, F as attachRef, R as watch, i as noop, k as boolToTrueOrUndef, n as Input, q as boxWith, r as createId, t as Label, z as Context } from "../../../chunks/label.js";
 import { i as tv, t as Button } from "../../../chunks/button.js";
@@ -511,10 +511,11 @@ function _page($$renderer, $$props) {
 		});
 		let currentSchoolYear = (/* @__PURE__ */ new Date()).getMonth() >= 6 ? (/* @__PURE__ */ new Date()).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear() - 1;
 		let year = currentSchoolYear;
+		let tab = "login";
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
-			$$renderer.push(`<form method="post" action="?/signInEmail"><div class="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12"><div class="w-full max-w-md"><div class="mb-8 text-center"><div class="mx-auto flex items-center justify-center"><img src="/logo.png" alt="Korok" class="w-40 rounded object-contain"/></div> <h1 class="text-5xl font-black tracking-tight text-foreground">Welcome</h1> <p class="mt-3 text-muted-foreground">Sign in to signup for trips.</p></div> `);
+			$$renderer.push(`<div class="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12"><div class="w-full max-w-md"><div class="mb-8 text-center"><div class="mx-auto flex items-center justify-center"><img src="/logo.png" alt="Korok" class="w-40 rounded object-contain"/></div> <h1 class="text-5xl font-black tracking-tight text-foreground">Welcome</h1> <p class="mt-3 text-muted-foreground">Sign in to signup for trips.</p></div> `);
 			if (Card) {
 				$$renderer.push("<!--[-->");
 				Card($$renderer, {
@@ -523,7 +524,13 @@ function _page($$renderer, $$props) {
 						if (Tabs) {
 							$$renderer.push("<!--[-->");
 							Tabs($$renderer, {
-								value: "login",
+								get value() {
+									return tab;
+								},
+								set value($$value) {
+									tab = $$value;
+									$$settled = false;
+								},
 								children: ($$renderer) => {
 									if (Card_header) {
 										$$renderer.push("<!--[-->");
@@ -593,7 +600,7 @@ function _page($$renderer, $$props) {
 													Tabs_content($$renderer, {
 														value: "login",
 														children: ($$renderer) => {
-															$$renderer.push(`<div class="flex flex-col gap-5"><div>`);
+															$$renderer.push(`<form method="post" action="?/signInEmail" class="flex flex-col gap-5"><div>`);
 															Label($$renderer, {
 																for: "login-email",
 																children: ($$renderer) => {
@@ -627,7 +634,7 @@ function _page($$renderer, $$props) {
 																class: "mt-2 h-11"
 															});
 															$$renderer.push(`<!----></div> `);
-															if (form?.message) $$renderer.push(`<!--[0--><div class="rounded-lg border-2 border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">${escape_html(form.message)}</div>`);
+															if (form?.message && form.form === "login") $$renderer.push(`<!--[0--><div class="rounded-lg border-2 border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">${escape_html(form.message)}</div>`);
 															else $$renderer.push("<!--[-1-->");
 															$$renderer.push(`<!--]--> `);
 															Button($$renderer, {
@@ -638,7 +645,7 @@ function _page($$renderer, $$props) {
 																},
 																$$slots: { default: true }
 															});
-															$$renderer.push(`<!----></div>`);
+															$$renderer.push(`<!----></form>`);
 														},
 														$$slots: { default: true }
 													});
@@ -655,7 +662,7 @@ function _page($$renderer, $$props) {
 														children: ($$renderer) => {
 															var bind_get = () => year?.toString();
 															var bind_set = (v) => year = Number(v);
-															$$renderer.push(`<div class="flex flex-col gap-5"><div>`);
+															$$renderer.push(`<form method="post" action="?/signUpEmail" class="flex flex-col gap-5"><div>`);
 															Label($$renderer, {
 																for: "register-name",
 																children: ($$renderer) => {
@@ -673,7 +680,7 @@ function _page($$renderer, $$props) {
 															});
 															$$renderer.push(`<!----></div> <div>`);
 															Label($$renderer, {
-																for: "register-name",
+																for: "register-last-name",
 																children: ($$renderer) => {
 																	$$renderer.push(`<!---->Last Name`);
 																},
@@ -681,7 +688,7 @@ function _page($$renderer, $$props) {
 															});
 															$$renderer.push(`<!----> `);
 															Input($$renderer, {
-																id: "register-name",
+																id: "register-last-name",
 																name: "last-name-reg",
 																autocomplete: "family-name",
 																placeholder: "last name",
@@ -853,15 +860,7 @@ function _page($$renderer, $$props) {
 																$$renderer.push("<!--[!-->");
 																$$renderer.push("<!--]-->");
 															}
-															$$renderer.push(` `);
-															Input($$renderer, {
-																id: "register-year-joined",
-																type: "number",
-																value: year,
-																name: "year-joined-reg",
-																class: "mt-2 hidden h-11"
-															});
-															$$renderer.push(`<!----></div> <div>`);
+															$$renderer.push(` <input type="hidden"${attr("value", year)} name="year-joined-reg"/></div> <div>`);
 															Label($$renderer, {
 																for: "register-phone",
 																children: ($$renderer) => {
@@ -874,7 +873,7 @@ function _page($$renderer, $$props) {
 																id: "register-phone",
 																type: "tel",
 																name: "phone-reg",
-																autocomplete: "email",
+																autocomplete: "tel",
 																placeholder: "123-456-7890",
 																class: "mt-2 h-11"
 															});
@@ -943,19 +942,18 @@ function _page($$renderer, $$props) {
 																class: "mt-2 h-11"
 															});
 															$$renderer.push(`<!----></div> `);
-															if (form?.message) $$renderer.push(`<!--[0--><div class="rounded-lg border-2 border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">${escape_html(form.message)}</div>`);
+															if (form?.message && form.form === "register") $$renderer.push(`<!--[0--><div class="rounded-lg border-2 border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">${escape_html(form.message)}</div>`);
 															else $$renderer.push("<!--[-1-->");
 															$$renderer.push(`<!--]--> `);
 															Button($$renderer, {
 																type: "submit",
-																formaction: "?/signUpEmail",
 																class: "h-11 w-full text-base font-bold",
 																children: ($$renderer) => {
 																	$$renderer.push(`<!---->Create Account`);
 																},
 																$$slots: { default: true }
 															});
-															$$renderer.push(`<!----></div>`);
+															$$renderer.push(`<!----></form>`);
 														},
 														$$slots: { default: true }
 													});
@@ -1003,7 +1001,7 @@ function _page($$renderer, $$props) {
 				$$renderer.push("<!--[!-->");
 				$$renderer.push("<!--]-->");
 			}
-			$$renderer.push(` <div class="mt-6 flex items-center justify-center gap-3 text-sm font-bold text-muted-foreground"><span>Find them all</span> <span>•</span> <span>Climb the leaderboard</span></div></div></div></form>`);
+			$$renderer.push(` <div class="mt-6 flex items-center justify-center gap-3 text-sm font-bold text-muted-foreground"><span>Find them all</span> <span>•</span> <span>Climb the leaderboard</span></div></div></div>`);
 		}
 		do {
 			$$settled = true;

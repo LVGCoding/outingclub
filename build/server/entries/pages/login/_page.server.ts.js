@@ -17,8 +17,14 @@ var actions = {
 				callbackURL: "/auth/verification-success"
 			} });
 		} catch (error) {
-			if (error instanceof APIError) return fail(400, { message: error.message || "Signin failed" });
-			return fail(500, { message: "Unexpected error" });
+			if (error instanceof APIError) return fail(400, {
+				message: error.message || "Signin failed",
+				form: "login"
+			});
+			return fail(500, {
+				message: "Unexpected error",
+				form: "login"
+			});
 		}
 		const cookie = event.cookies.get("loggedInKorok");
 		if (cookie) {
@@ -37,10 +43,22 @@ var actions = {
 		const yearJoined = formData.get("year-joined-reg")?.toString() ?? "";
 		const emergencyName = formData.get("name-reg-emergency")?.toString() ?? "";
 		const emergencyPhone = formData.get("phone-reg-emergency")?.toString() ?? "";
-		if (firstName.length < 1) return fail(400, { message: "First name must be at least 1 character" });
-		if (lastName.length < 1) return fail(400, { message: "Last name must be at least 1 character" });
-		if (password.length < 8) return fail(400, { message: "Password must be at least 8 characters" });
-		if (password !== confpassword) return fail(400, { message: "Passwords do not match" });
+		if (firstName.length < 1) return fail(400, {
+			message: "First name must be at least 1 character",
+			form: "register"
+		});
+		if (lastName.length < 1) return fail(400, {
+			message: "Last name must be at least 1 character",
+			form: "register"
+		});
+		if (password.length < 8) return fail(400, {
+			message: "Password must be at least 8 characters",
+			form: "register"
+		});
+		if (password !== confpassword) return fail(400, {
+			message: "Passwords do not match",
+			form: "register"
+		});
 		try {
 			await auth.api.signUpEmail({ body: {
 				email,
@@ -54,9 +72,15 @@ var actions = {
 				emergencyContactNumber: emergencyPhone
 			} });
 		} catch (error) {
-			if (error instanceof APIError) return fail(400, { message: error.message || "Registration failed" });
+			if (error instanceof APIError) return fail(400, {
+				message: error.message || "Registration failed",
+				form: "register"
+			});
 			console.log(error);
-			return fail(500, { message: "Unexpected error" });
+			return fail(500, {
+				message: "Unexpected error",
+				form: "register"
+			});
 		}
 		const cookie = event.cookies.get("loggedInKorok");
 		if (cookie) {

@@ -4453,7 +4453,6 @@ function _page($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let tripPromise = derived(() => getTripLeader({ id: page.params.id ?? "" }));
 		let leadersPromise = derived(getLeaders);
-		let leaders = derived(() => leadersPromise().current);
 		let trip = derived(() => {
 			return tripPromise().current;
 		});
@@ -4938,13 +4937,20 @@ function _page($$renderer, $$props) {
 											}
 											ActionWrapper($$renderer, {
 												onclick: async () => {
+													let leaders;
+													try {
+														leaders = await leadersPromise();
+													} catch {
+														Swal2.fire("Error", "Failed to load leaders", "error");
+														return;
+													}
 													let res = await Swal2.fire({
 														title: "Add Leader",
 														input: "select",
 														confirmButtonText: "Add user",
 														showCancelButton: true,
 														showCloseButton: true,
-														inputOptions: { ...leaders()?.reduce((acc, leader) => ({
+														inputOptions: { ...leaders?.reduce((acc, leader) => ({
 															...acc,
 															[leader.id]: leader.name
 														}), {}) }
