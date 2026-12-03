@@ -26,9 +26,9 @@ export const actions: Actions = {
 			});
 		} catch (error) {
 			if (error instanceof APIError) {
-				return fail(400, { message: error.message || 'Signin failed' });
+				return fail(400, { message: error.message || 'Signin failed', form: 'login' as const });
 			}
-			return fail(500, { message: 'Unexpected error' });
+			return fail(500, { message: 'Unexpected error', form: 'login' as const });
 		}
 
 		const cookie = event.cookies.get('loggedInKorok');
@@ -52,16 +52,25 @@ export const actions: Actions = {
 		const emergencyName = formData.get('name-reg-emergency')?.toString() ?? '';
 		const emergencyPhone = formData.get('phone-reg-emergency')?.toString() ?? '';
 		if (firstName.length < 1) {
-			return fail(400, { message: 'First name must be at least 1 character' });
+			return fail(400, {
+				message: 'First name must be at least 1 character',
+				form: 'register' as const
+			});
 		}
 		if (lastName.length < 1) {
-			return fail(400, { message: 'Last name must be at least 1 character' });
+			return fail(400, {
+				message: 'Last name must be at least 1 character',
+				form: 'register' as const
+			});
 		}
 		if (password.length < 8) {
-			return fail(400, { message: 'Password must be at least 8 characters' });
+			return fail(400, {
+				message: 'Password must be at least 8 characters',
+				form: 'register' as const
+			});
 		}
 		if (password !== confpassword) {
-			return fail(400, { message: 'Passwords do not match' });
+			return fail(400, { message: 'Passwords do not match', form: 'register' as const });
 		}
 
 		try {
@@ -80,10 +89,13 @@ export const actions: Actions = {
 			});
 		} catch (error) {
 			if (error instanceof APIError) {
-				return fail(400, { message: error.message || 'Registration failed' });
+				return fail(400, {
+					message: error.message || 'Registration failed',
+					form: 'register' as const
+				});
 			}
 			console.log(error);
-			return fail(500, { message: 'Unexpected error' });
+			return fail(500, { message: 'Unexpected error', form: 'register' as const });
 		}
 		const cookie = event.cookies.get('loggedInKorok');
 		if (cookie) {

@@ -29,7 +29,6 @@
 
 	let tripPromise = $derived(getTripLeader({ id: page.params.id ?? '' }));
 	let leadersPromise = $derived(getLeaders());
-	let leaders = $derived(leadersPromise.current);
 	let trip = $derived.by(() => {
 		let temp = $state(tripPromise.current);
 
@@ -218,6 +217,15 @@
 					{/each}
 					<ActionWrapper
 						onclick={async () => {
+							// The query may not have resolved yet (e.g. right after creating a trip),
+							// so wait for it instead of reading `.current`, which would be undefined.
+							let leaders;
+							try {
+								leaders = await leadersPromise;
+							} catch {
+								Swal2.fire('Error', 'Failed to load leaders', 'error');
+								return;
+							}
 							let res = await Swal2.fire({
 								title: 'Add Leader',
 								input: 'select',
