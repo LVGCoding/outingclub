@@ -1,3 +1,75 @@
+diff --git a/dist/core/Decorator.svelte b/dist/core/Decorator.svelte
+index 5235b288d69f6dfdecdc74dc18da2261154cc047..94bf97eb1e62f1bd71696a5a7c5a4df07b78a9dd 100644
+--- a/dist/core/Decorator.svelte
++++ b/dist/core/Decorator.svelte
+@@ -28,33 +28,45 @@ onMount(() => {
+       unregisterCallBacks.push(unreg);
+     }
+   });
+-  return mergeRegister(
++  // Mount or update the components for dirty nodes. A node whose DOM element
++  // doesn't exist yet stays queued for the next pass instead of being dropped.
++  const render = (decorators) => {
++    const pending = [];
++    dirtyComponents.forEach((nodeKey) => {
++      const decorator = decorators[nodeKey];
++      if (!decorator) return;
++      const com = components[nodeKey];
++      const element = editor.getElementByKey(nodeKey);
++      if (element?.innerHTML && com) {
++        decorator.updateProps(com);
++      } else if (element) {
++        const props = $state({});
++        decorator.updateProps(props);
++        components[nodeKey] = props;
++        mount(decorator.componentClass, {
++          target: element,
++          props,
++          context: contexts
++        });
++      } else {
++        pending.push(nodeKey);
++      }
++    });
++    dirtyComponents.length = 0;
++    dirtyComponents.push(...pending);
++  };
++  const unregister = mergeRegister(
+     ...unregisterCallBacks,
+     // register Decorator listener to render nodes
+     // use dirty nodes identified by the mutation listener
+     // 1- set `props` on existing svelte components
+     // 2- create new components and put them in cache
+-    editor.registerDecoratorListener((decorators) => {
+-      dirtyComponents.forEach((nodeKey) => {
+-        const decorator = decorators[nodeKey];
+-        const com = components[nodeKey];
+-        const element = editor.getElementByKey(nodeKey);
+-        if (element?.innerHTML && com) {
+-          const props = components[nodeKey];
+-          decorator.updateProps(props);
+-        } else if (element) {
+-          const props = $state({});
+-          decorator.updateProps(props);
+-          components[nodeKey] = props;
+-          mount(decorator.componentClass, {
+-            target: element,
+-            props,
+-            context: contexts
+-          });
+-        }
+-      });
+-      dirtyComponents.length = 0;
+-    })
++    editor.registerDecoratorListener(render)
+   );
++  // Nodes already in the editor (e.g. loaded content) were queued by the mutation
++  // listeners above, but the decorator listener only fires on the next update:
++  // render them now so they show without waiting for an edit.
++  render(editor.getDecorators());
++  return unregister;
+ });
+ </script>
 diff --git a/dist/themes/default/shell/ActionBar.css b/dist/themes/default/shell/ActionBar.css
 index 2cb9257676013a393a3878e8975b2b2e10835e90..f3c506f525d8fe0b664a8914c180ff840e184544 100644
 --- a/dist/themes/default/shell/ActionBar.css

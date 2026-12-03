@@ -125,6 +125,35 @@
 		untrack(() => editor.setEditorState(editor.parseEditorState(currentContent || defaultText)));
 	});
 
+	/**
+	 * In edit mode the page Row around this editor is draggable (sveltednd sets
+	 * draggable="true" and user-select: none on it). Firefox won't move the caret on
+	 * click inside a contenteditable with a draggable ancestor, so while the pointer is
+	 * pressed inside the editor, turn dragging off on those ancestors. Rows are still
+	 * dragged by their grip handle, which is outside the editor.
+	 */
+	function suspendAncestorDrag(e: PointerEvent) {
+		if (!editable) return;
+		const suspended: HTMLElement[] = [];
+		for (let el = (e.currentTarget as HTMLElement).parentElement; el; el = el.parentElement) {
+			if (el.draggable) {
+				el.draggable = false;
+				suspended.push(el);
+			}
+		}
+		if (suspended.length === 0) return;
+		const restore = () => {
+			window.removeEventListener('pointerup', restore, true);
+			window.removeEventListener('pointercancel', restore, true);
+			// After this click's mouseup/click handling, so the caret is already placed.
+			setTimeout(() => {
+				if (editable) suspended.forEach((el) => (el.draggable = true));
+			});
+		};
+		window.addEventListener('pointerup', restore, true);
+		window.addEventListener('pointercancel', restore, true);
+	}
+
 	function fixDropdown(el: HTMLDivElement) {
 		let temp = el.style.getPropertyValue('top');
 		el.style.top = Number(temp.substring(0, temp.length - 2)) + window.scrollY + 'px';
@@ -179,6 +208,7 @@
 				notEditable: !editable,
 				editable: editable
 			})}
+			onpointerdowncapture={suspendAncestorDrag}
 			oncontextmenu={(e) => e.stopPropagation()}>
 			{#if browser}
 				<FloatingLinkEditorPlugin anchorElem={editorContainer} />
@@ -274,6 +304,12 @@
 
 	.editorStyle :global(.toolbar) {
 		scrollbar-width: thin;
+	}
+
+	/* The draggable page Row sets user-select: none, which Firefox applies to the editor too. */
+	.editable :global(.ContentEditable__root) {
+		-moz-user-select: text;
+		user-select: text;
 	}
 
 	.editable :global(a) {
