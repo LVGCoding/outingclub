@@ -337,7 +337,8 @@
 		use:droppable={{
 			container: 'row:' + i.toString(),
 			callbacks: { onDrop: handleDrop },
-			attributes: { dragOverClass: 'drag-over-c' }
+			attributes: { dragOverClass: 'drag-over-c' },
+			disabled: !editMode
 		}}>
 	</div>
 {/snippet}

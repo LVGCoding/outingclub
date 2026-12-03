@@ -14,6 +14,7 @@
 	import { goto } from '$app/navigation';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/';
 	import { Form, Save } from '@lucide/svelte';
+	import { guardUnsavedChanges } from '#lib/unsavedChanges.svelte';
 
 	let tripPromise = $derived(getTripLeader({ id: page.params.id ?? '' }));
 	let trip = $derived.by(() => {
@@ -26,6 +27,9 @@
 		return proxified;
 	});
 	let rect: HTMLDivElement | null = $state(null);
+
+	let savedSnapshot = $derived(JSON.stringify(tripPromise.current?.formElements ?? []));
+	const unsaved = guardUnsavedChanges(() => !!trip && JSON.stringify(formElements) !== savedSnapshot);
 </script>
 
 <div class="flex flex-col items-center justify-center">
@@ -67,6 +71,7 @@
 							let result = await deleteTrip({ id: trip.id ?? '' });
 							if (result) {
 								Swal2.fire('Success', 'Trip deleted successfully', 'success');
+								unsaved.skip();
 								goto('/manage/trips');
 							}
 						}}>
@@ -179,6 +184,7 @@
 						let result = await updateFormElements({ id: trip.id ?? '', formElements });
 						if (result) {
 							Swal2.fire('Success', 'Form elements updated successfully', 'success');
+							tripPromise.refresh();
 						} else {
 							Swal2.fire('Error', 'Failed to update form elements', 'error');
 						}

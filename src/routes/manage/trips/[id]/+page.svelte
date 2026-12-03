@@ -25,6 +25,7 @@
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/';
 	import Editor from '#lib/components/textEditor/Editor.svelte';
 	import { Save } from '@lucide/svelte';
+	import { guardUnsavedChanges } from '#lib/unsavedChanges.svelte';
 
 	let tripPromise = $derived(getTripLeader({ id: page.params.id ?? '' }));
 	let leadersPromise = $derived(getLeaders());
@@ -34,6 +35,19 @@
 
 		return temp;
 	});
+
+	function editableFields(t: typeof trip) {
+		return JSON.stringify({
+			title: t?.title ?? '',
+			activity: t?.activity ?? '',
+			password: t?.password ?? '',
+			description: t?.description ?? '',
+			time: t?.time ? new Date(t.time).getTime() : null
+		});
+	}
+	let savedSnapshot = $derived(editableFields(tripPromise.current));
+	const unsaved = guardUnsavedChanges(() => !!trip && editableFields(trip) !== savedSnapshot);
+
 	let activityOpen = $state(false);
 	let triggerRef: HTMLButtonElement | null = $state(null);
 	let activities = [
@@ -97,6 +111,7 @@
 							let result = await deleteTrip({ id: trip.id ?? '' });
 							if (result) {
 								Swal2.fire('Success', 'Trip deleted successfully', 'success');
+								unsaved.skip();
 								goto('/manage/trips');
 							}
 						}}>
@@ -249,6 +264,7 @@
 						});
 						if (result) {
 							Swal2.fire('Success', 'Trip updated successfully', 'success');
+							tripPromise.refresh();
 						} else {
 							Swal2.fire('Error', 'Failed to update trip', 'error');
 						}
