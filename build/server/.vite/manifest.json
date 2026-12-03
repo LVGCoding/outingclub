@@ -567,14 +567,6 @@
       "_label.js"
     ]
   },
-  "_save.js": {
-    "file": "chunks/save.js",
-    "name": "save",
-    "imports": [
-      "_server2.js",
-      "_Icon.js"
-    ]
-  },
   "_scroll-lock.js": {
     "file": "chunks/scroll-lock.js",
     "name": "scroll-lock",
@@ -698,6 +690,16 @@
   "_uneval.js": {
     "file": "chunks/uneval.js",
     "name": "uneval"
+  },
+  "_unsavedChanges.svelte.js": {
+    "file": "chunks/unsavedChanges.svelte.js",
+    "name": "unsavedChanges.svelte",
+    "imports": [
+      "_server2.js",
+      "_utils.js",
+      "_Icon.js",
+      "_navigation.js"
+    ]
   },
   "_uploads.js": {
     "file": "chunks/uploads.js",
@@ -1196,7 +1198,7 @@
       "_chevron-right.js",
       "_Editor.js",
       "_trips.remote.js",
-      "_save.js",
+      "_unsavedChanges.svelte.js",
       "_hidden-input.js",
       "_scroll-lock.js",
       "_badge.js",
@@ -1225,7 +1227,7 @@
       "_Icon.js",
       "_select.js",
       "_trips.remote.js",
-      "_save.js",
+      "_unsavedChanges.svelte.js",
       "_toggle-group.js",
       "_grip-horizontal.js",
       "_ActionWrapper.js",

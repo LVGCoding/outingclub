@@ -8,7 +8,7 @@ import { a as Dialog_footer, c as Dialog_close, i as Dialog_header, r as Dialog_
 import "../../../../chunks/input.js";
 import { t as ActionWrapper } from "../../../../chunks/ActionWrapper.js";
 import { a as Card_description, n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../chunks/card.js";
-import { n as goto, r as invalidate } from "../../../../chunks/navigation.js";
+import { i as invalidate, r as goto } from "../../../../chunks/navigation.js";
 import { t as DraggableList } from "../../../../chunks/DraggableList.js";
 //#region node_modules/@lucide/svelte/dist/icons/grip-vertical.svelte
 function Grip_vertical($$renderer, $$props) {

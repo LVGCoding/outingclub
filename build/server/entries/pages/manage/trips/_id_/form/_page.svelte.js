@@ -6,12 +6,12 @@ import { t as page } from "../../../../../../chunks/state.js";
 import { t as Icon } from "../../../../../../chunks/Icon.js";
 import { a as Select_item, n as Select_value, r as Select_trigger, s as Select_content, t as Select } from "../../../../../../chunks/select.js";
 import { D as FormElement, c as getTripLeader, r as deleteTrip, v as updateFormElements } from "../../../../../../chunks/trips.remote.js";
-import { t as Save } from "../../../../../../chunks/save.js";
+import { n as Save, t as guardUnsavedChanges } from "../../../../../../chunks/unsavedChanges.svelte.js";
 import { n as Toggle_group, t as Toggle_group_item } from "../../../../../../chunks/toggle-group.js";
 import { t as Grip_horizontal } from "../../../../../../chunks/grip-horizontal.js";
 import { t as ActionWrapper } from "../../../../../../chunks/ActionWrapper.js";
 import { n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../../../chunks/card.js";
-import { n as goto } from "../../../../../../chunks/navigation.js";
+import { r as goto } from "../../../../../../chunks/navigation.js";
 import { t as DraggableList } from "../../../../../../chunks/DraggableList.js";
 //#region node_modules/@lucide/svelte/dist/icons/form.svelte
 function Form($$renderer, $$props) {
@@ -51,6 +51,8 @@ function _page($$renderer, $$props) {
 			return trip()?.formElements ?? [];
 		});
 		let rect = null;
+		let savedSnapshot = derived(() => JSON.stringify(tripPromise().current?.formElements ?? []));
+		const unsaved = guardUnsavedChanges(() => !!trip() && JSON.stringify(formElements()) !== savedSnapshot());
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
@@ -190,6 +192,7 @@ function _page($$renderer, $$props) {
 																})).isConfirmed) return;
 																if (await deleteTrip({ id: trip().id ?? "" })) {
 																	Swal2.fire("Success", "Trip deleted successfully", "success");
+																	unsaved.skip();
 																	goto("/manage/trips");
 																}
 															},
@@ -573,8 +576,10 @@ function _page($$renderer, $$props) {
 													if (await updateFormElements({
 														id: trip().id ?? "",
 														formElements: formElements()
-													})) Swal2.fire("Success", "Form elements updated successfully", "success");
-													else Swal2.fire("Error", "Failed to update form elements", "error");
+													})) {
+														Swal2.fire("Success", "Form elements updated successfully", "success");
+														tripPromise().refresh();
+													} else Swal2.fire("Error", "Failed to update form elements", "error");
 												},
 												children,
 												$$slots: { default: true }

@@ -14,7 +14,7 @@ import { n as Toggle_group, t as Toggle_group_item } from "../../../../../../chu
 import { t as Icon } from "../../../../../../chunks/Icon2.js";
 import { t as ActionWrapper } from "../../../../../../chunks/ActionWrapper.js";
 import { n as Card_title, o as Card_content, r as Card_header, t as Card } from "../../../../../../chunks/card.js";
-import { n as goto } from "../../../../../../chunks/navigation.js";
+import { r as goto } from "../../../../../../chunks/navigation.js";
 import "../../../../../../chunks/badge2.js";
 //#region node_modules/bits-ui/dist/bits/progress/progress.svelte.js
 var progressAttrs = createBitsAttrs({

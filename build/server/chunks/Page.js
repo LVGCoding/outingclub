@@ -17,7 +17,7 @@ import { t as Grip_horizontal } from "./grip-horizontal.js";
 import { t as ActionWrapper } from "./ActionWrapper.js";
 import { a as Card_description, n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "./card.js";
 import { t as LexicalRenderer } from "./LexicalRenderer.js";
-import { r as invalidate } from "./navigation.js";
+import { i as invalidate } from "./navigation.js";
 //#region node_modules/@thisux/sveltednd/dist/stores/dnd.svelte.js
 var dndState = {
 	isDragging: false,

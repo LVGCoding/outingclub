@@ -10,7 +10,7 @@ import { t as Chevron_left } from "../../../../../chunks/chevron-left.js";
 import { t as Chevron_right } from "../../../../../chunks/chevron-right.js";
 import { a as Command_input, c as Command, i as Command_item, o as Command_group, r as Command_list, s as Command_empty, t as Editor } from "../../../../../chunks/Editor.js";
 import { c as getTripLeader, o as getLeaders, p as removeLeader, r as deleteTrip, t as addLeader, x as updateTrip } from "../../../../../chunks/trips.remote.js";
-import { t as Save } from "../../../../../chunks/save.js";
+import { n as Save, t as guardUnsavedChanges } from "../../../../../chunks/unsavedChanges.svelte.js";
 import { r as srOnlyStylesString } from "../../../../../chunks/hidden-input.js";
 import { g as DOMContext, m as resolveLocaleProp, n as useId, y as afterTick } from "../../../../../chunks/scroll-lock.js";
 import { t as Badge } from "../../../../../chunks/badge.js";
@@ -21,7 +21,7 @@ import "../../../../../chunks/input.js";
 import { t as Icon } from "../../../../../chunks/Icon2.js";
 import { t as ActionWrapper } from "../../../../../chunks/ActionWrapper.js";
 import { n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../../chunks/card.js";
-import { n as goto } from "../../../../../chunks/navigation.js";
+import { r as goto } from "../../../../../chunks/navigation.js";
 import "../../../../../chunks/badge2.js";
 //#region node_modules/@internationalized/date/dist/private/utils.mjs
 function $09ec6a572d60460f$export$842a2cf37af977e1(amount, numerator) {
@@ -4457,6 +4457,17 @@ function _page($$renderer, $$props) {
 		let trip = derived(() => {
 			return tripPromise().current;
 		});
+		function editableFields(t) {
+			return JSON.stringify({
+				title: t?.title ?? "",
+				activity: t?.activity ?? "",
+				password: t?.password ?? "",
+				description: t?.description ?? "",
+				time: t?.time ? new Date(t.time).getTime() : null
+			});
+		}
+		let savedSnapshot = derived(() => editableFields(tripPromise().current));
+		const unsaved = guardUnsavedChanges(() => !!trip() && editableFields(trip()) !== savedSnapshot());
 		let activityOpen = false;
 		let triggerRef = null;
 		let activities = [
@@ -4618,6 +4629,7 @@ function _page($$renderer, $$props) {
 																})).isConfirmed) return;
 																if (await deleteTrip({ id: trip().id ?? "" })) {
 																	Swal2.fire("Success", "Trip deleted successfully", "success");
+																	unsaved.skip();
 																	goto("/manage/trips");
 																}
 															},
@@ -4978,8 +4990,10 @@ function _page($$renderer, $$props) {
 														description: trip().description ?? "",
 														time: trip().time ?? /* @__PURE__ */ new Date(),
 														password: trip().password || null
-													})) Swal2.fire("Success", "Trip updated successfully", "success");
-													else Swal2.fire("Error", "Failed to update trip", "error");
+													})) {
+														Swal2.fire("Success", "Trip updated successfully", "success");
+														tripPromise().refresh();
+													} else Swal2.fire("Error", "Failed to update trip", "error");
 												},
 												children,
 												$$slots: { default: true }

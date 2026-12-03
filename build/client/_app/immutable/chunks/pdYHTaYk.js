@@ -1,0 +1,1 @@
+import{n as e,t}from"./66tFgZci.js";var n=e(`76ia1k/createExternalPage`),r=e(`76ia1k/createInternalPage`),i=e(`76ia1k/deletePage`),a=e(`76ia1k/duplicatePage`);t(`76ia1k/getPage`);var o=t(`76ia1k/getPageById`);t(`76ia1k/getPaths`);var s=e(`76ia1k/updatePage`),c=e(`76ia1k/updatePageOrder`);export{o as a,a as i,r as n,s as o,i as r,c as s,n as t};

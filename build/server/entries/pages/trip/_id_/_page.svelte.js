@@ -7,7 +7,7 @@ import { t as Separator } from "../../../../chunks/separator.js";
 import { t as ActionWrapper } from "../../../../chunks/ActionWrapper.js";
 import { n as Card_title, o as Card_content, r as Card_header, t as Card } from "../../../../chunks/card.js";
 import { t as LexicalRenderer } from "../../../../chunks/LexicalRenderer.js";
-import { r as invalidate } from "../../../../chunks/navigation.js";
+import { i as invalidate } from "../../../../chunks/navigation.js";
 //#region src/routes/trip/[id]/+page.svelte
 function _page($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {

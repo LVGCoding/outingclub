@@ -7,7 +7,7 @@ import { S as updateTripStatus, d as getTripsLeader, n as createTrip, r as delet
 import { c as Dropdown_menu_label, d as Dropdown_menu_content, l as Dropdown_menu_item, n as Dropdown_menu, r as Dropdown_menu_trigger, s as Dropdown_menu_separator, t as Badge, u as Dropdown_menu_group } from "../../../../chunks/badge.js";
 import { t as ActionWrapper } from "../../../../chunks/ActionWrapper.js";
 import { a as Card_description, n as Card_title, o as Card_content, r as Card_header, s as Card_action, t as Card } from "../../../../chunks/card.js";
-import { n as goto } from "../../../../chunks/navigation.js";
+import { r as goto } from "../../../../chunks/navigation.js";
 //#region src/routes/manage/trips/+page.svelte
 function _page($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -607,7 +607,7 @@ function _page($$renderer, $$props) {
 															if (Card_action) {
 																$$renderer.push("<!--[-->");
 																Card_action($$renderer, {
-																	class: "hidden max-w-40 flex-row",
+																	class: " max-w-40 flex-row",
 																	children: ($$renderer) => {
 																		Button($$renderer, {
 																			variant: "link",
@@ -1041,7 +1041,7 @@ function _page($$renderer, $$props) {
 															if (Card_action) {
 																$$renderer.push("<!--[-->");
 																Card_action($$renderer, {
-																	class: "hidden max-w-40 flex-row",
+																	class: "max-w-40 flex-row",
 																	children: ($$renderer) => {
 																		Button($$renderer, {
 																			variant: "link",
