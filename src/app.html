@@ -4,6 +4,14 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			// Leave www. for the bare domain before anything else loads. SvelteKit rejects form posts and
+			// remote-function calls (403) unless the page is on the exact ORIGIN. The server-side redirect
+			// in hooks.server.ts can't see www. when the proxy rewrites the Host header, but the browser can.
+			if (location.hostname.startsWith('www.')) {
+				location.replace(location.href.replace('//www.', '//'));
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body class="h-full w-full flex flex-col" data-sveltekit-preload-data="hover">
