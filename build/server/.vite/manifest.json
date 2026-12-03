@@ -852,6 +852,7 @@
       "_server.js",
       "_internal.js",
       "_error.js",
+      "_private.js",
       "_uploads.js"
     ]
   },

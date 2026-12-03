@@ -2,6 +2,7 @@ import { a as svelteKitHandler, t as auth } from "../chunks/auth.js";
 import { t as building } from "../chunks/server.js";
 import { rt as record_span } from "../chunks/internal.js";
 import { d as with_request_store, l as get_request_store, s as merge_tracing } from "../chunks/error.js";
+import { o as ORIGIN } from "../chunks/private.js";
 import { t as handleUploads } from "../chunks/uploads.js";
 //#region node_modules/@sveltejs/kit/src/exports/hooks/sequence.js
 /** @import { RequestEvent } from '@sveltejs/kit' */
@@ -138,6 +139,16 @@ function sequence(...handlers) {
 }
 //#endregion
 //#region src/hooks.server.ts
+var handleCanonicalHost = async ({ event, resolve }) => {
+	const headers = event.request.headers;
+	const host = (headers.get("x-forwarded-host") ?? headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
+	const canonical = new URL(ORIGIN);
+	if (host.startsWith("www.") && host.slice(4) === canonical.host) return new Response(null, {
+		status: 308,
+		headers: { location: new URL(event.url.pathname + event.url.search, canonical).href }
+	});
+	return resolve(event);
+};
 var handleBetterAuth = async ({ event, resolve }) => {
 	if (event.url.pathname.startsWith("/drive/")) return resolve(event);
 	const session = await auth.api.getSession({ headers: event.request.headers });
@@ -152,7 +163,7 @@ var handleBetterAuth = async ({ event, resolve }) => {
 		building
 	});
 };
-var handle = sequence(handleUploads, handleBetterAuth);
+var handle = sequence(handleCanonicalHost, handleUploads, handleBetterAuth);
 //#endregion
 export { handle };
 
