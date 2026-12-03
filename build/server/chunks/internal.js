@@ -324,7 +324,7 @@ var options = {
 	csrf_trusted_origins: [],
 	service_worker_options: void 0,
 	templates: {
-		app: ({ head, body, assets, nonce, env }) => "<!doctype html>\n<html lang=\"en\" class=\"h-full w-full\">\n	<head>\n		<meta charset=\"utf-8\" />\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n		<meta name=\"text-scale\" content=\"scale\" />\n		" + head + "\n	</head>\n	<body class=\"h-full w-full flex flex-col\" data-sveltekit-preload-data=\"hover\">\n		<div style=\"display: contents\">" + body + "</div>\n	</body>\n</html>\n",
+		app: ({ head, body, assets, nonce, env }) => "<!doctype html>\n<html lang=\"en\" class=\"h-full w-full\">\n	<head>\n		<meta charset=\"utf-8\" />\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n		<meta name=\"text-scale\" content=\"scale\" />\n		<script>\n			// Leave www. for the bare domain before anything else loads. SvelteKit rejects form posts and\n			// remote-function calls (403) unless the page is on the exact ORIGIN. The server-side redirect\n			// in hooks.server.ts can't see www. when the proxy rewrites the Host header, but the browser can.\n			if (location.hostname.startsWith('www.')) {\n				location.replace(location.href.replace('//www.', '//'));\n			}\n		<\/script>\n		" + head + "\n	</head>\n	<body class=\"h-full w-full flex flex-col\" data-sveltekit-preload-data=\"hover\">\n		<div style=\"display: contents\">" + body + "</div>\n	</body>\n</html>\n",
 		error: error_template_default
 	}
 };
@@ -1894,7 +1894,7 @@ function redirect_response(status, location) {
 * @param {Response} response
 */
 function with_version_header(response) {
-	response.headers.set("x-sveltekit-version", "1796261258536");
+	response.headers.set("x-sveltekit-version", "1796261698839");
 	return response;
 }
 /**
