@@ -58,6 +58,7 @@
 				<input title="name" class="rounded bg-card p-1" placeholder="name" bind:value={bio.name} />
 			{:else}
 				{bio.name}
+				<br />
 			{/if}
 			Email:
 			{#if editMode}
@@ -68,6 +69,7 @@
 					bind:value={bio.email} />
 			{:else}
 				{bio.email}
+				<br />
 			{/if}
 			Bio:
 			{#if editMode}
