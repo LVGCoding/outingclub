@@ -440,10 +440,10 @@ function Bio($$renderer, $$props) {
 									} else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> `);
 									if (editMode) $$renderer.push(`<!--[0--><input title="name" class="rounded bg-card p-1" placeholder="name"${attr("value", bio.name)}/>`);
-									else $$renderer.push(`<!--[-1-->${escape_html(bio.name)}`);
+									else $$renderer.push(`<!--[-1-->${escape_html(bio.name)} <br/>`);
 									$$renderer.push(`<!--]--> Email: `);
 									if (editMode) $$renderer.push(`<!--[0--><input title="email" class="rounded bg-card p-1" placeholder="email"${attr("value", bio.email)}/>`);
-									else $$renderer.push(`<!--[-1-->${escape_html(bio.email)}`);
+									else $$renderer.push(`<!--[-1-->${escape_html(bio.email)} <br/>`);
 									$$renderer.push(`<!--]--> Bio: `);
 									if (editMode) {
 										$$renderer.push("<!--[0-->");
