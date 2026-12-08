@@ -265,7 +265,7 @@
 				<Button href="/profile" class="ml-2" variant="outline" size="icon">
 					<CircleUserRound />
 				</Button>
-				<Button
+				<!-- <Button
 					class="ml-2"
 					title="Turn on Goofy mode"
 					variant="outline"
@@ -276,7 +276,7 @@
 					{:else}
 						<FaceGrinning />
 					{/if}
-				</Button>
+				</Button> -->
 			</ul>
 		</nav>
 	</div>
