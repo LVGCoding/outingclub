@@ -874,46 +874,6 @@ function Compass($$renderer, $$props) {
 	} }]));
 }
 //#endregion
-//#region node_modules/@lucide/svelte/dist/icons/face-grinning.svelte
-function Face_grinning($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: {
-		"name": "face-grinning",
-		"size": 24,
-		"node": [
-			["path", { "d": "M15 10V9" }],
-			["path", { "d": "M7.084 14.302a5.12 5.12 0 009.833 0 .24.24 0 00-.235-.302H7.32a.24.24 0 00-.235.302" }],
-			["path", { "d": "M9 10V9" }],
-			["circle", {
-				"cx": "12",
-				"cy": "12",
-				"r": "10"
-			}]
-		],
-		"aliases": ["laugh"]
-	} }]));
-}
-//#endregion
-//#region node_modules/@lucide/svelte/dist/icons/face-neutral.svelte
-function Face_neutral($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: {
-		"name": "face-neutral",
-		"size": 24,
-		"node": [
-			["path", { "d": "M15 10V9" }],
-			["path", { "d": "M8 16h8" }],
-			["path", { "d": "M9 10V9" }],
-			["circle", {
-				"cx": "12",
-				"cy": "12",
-				"r": "10"
-			}]
-		],
-		"aliases": ["meh"]
-	} }]));
-}
-//#endregion
 //#region node_modules/@lucide/svelte/dist/icons/house.svelte
 function House($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
@@ -1339,30 +1299,7 @@ function _layout($$renderer, $$props) {
 			},
 			$$slots: { default: true }
 		});
-		$$renderer.push(`<!----> `);
-		$$renderer.async_block([$$promises[1]], ($$renderer) => {
-			Button($$renderer, {
-				class: "ml-2",
-				title: "Turn on Goofy mode",
-				variant: "outline",
-				size: "icon",
-				onclick: () => goofyMode.toggle(),
-				children: ($$renderer) => {
-					$$renderer.async_block([$$promises[1]], ($$renderer) => {
-						if (goofyMode.enabled) {
-							$$renderer.push("<!--[0-->");
-							Face_neutral($$renderer, {});
-						} else {
-							$$renderer.push("<!--[-1-->");
-							Face_grinning($$renderer, {});
-						}
-					});
-					$$renderer.push(`<!--]-->`);
-				},
-				$$slots: { default: true }
-			});
-		});
-		$$renderer.push(`</ul></nav></div></header> `);
+		$$renderer.push(`<!----></ul></nav></div></header> `);
 		$$renderer.async([$$promises[1]], ($$renderer) => {
 			$$renderer.push(`<div class="height-full w-full grow overflow-y-auto p-5 lg:p-10"${attr_style(`background-image: url(${stringify(backdrop()?.url)}); background-size: cover; background-position: center; `)}>`);
 			children($$renderer);

@@ -9,7 +9,7 @@ return {
 	app_path: "_app",
 	assets: new Set(["ROC_Patch.jpg","ROC_favicon.png","icons/canoeing.png","icons/caving.png","icons/hiking.png","icons/ice-climbing.png","icons/kayaking.png","icons/rock-climbing.png","icons/winter-mountaineering.png","icons/xc-skiing.png","logo.png","robots.txt"]),
 	mime_types: {".jpg":"image/jpeg",".png":"image/png",".txt":"text/plain"},
-	client: {start:"_app/immutable/entry/start.4WQ8KMfX.js",app:"_app/immutable/entry/app.BrE60nPJ.js",imports:["_app/immutable/entry/start.4WQ8KMfX.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/uBIymjUX.js","_app/immutable/chunks/CBSn3Ts8.js","_app/immutable/chunks/BAw8PFfB.js","_app/immutable/chunks/BwmcU8GH.js","_app/immutable/chunks/DKb3_hce.js","_app/immutable/entry/app.BrE60nPJ.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+	client: {start:"_app/immutable/entry/start.4WQ8KMfX.js",app:"_app/immutable/entry/app.DpfdnlPn.js",imports:["_app/immutable/entry/start.4WQ8KMfX.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/uBIymjUX.js","_app/immutable/chunks/CBSn3Ts8.js","_app/immutable/chunks/BAw8PFfB.js","_app/immutable/chunks/BwmcU8GH.js","_app/immutable/chunks/DKb3_hce.js","_app/immutable/entry/app.DpfdnlPn.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 	
 	nodes: [
 		__memo(() => import('./nodes/0.js')),
@@ -39,8 +39,8 @@ return {
 	],
 	remotes: {
 		'76ia1k': __memo(() => import('./chunks/remote-76ia1k.js')),
-		'1j6td4u': __memo(() => import('./chunks/remote-1j6td4u.js')),
-		'1elzlzb': __memo(() => import('./chunks/remote-1elzlzb.js'))
+		'1elzlzb': __memo(() => import('./chunks/remote-1elzlzb.js')),
+		'1j6td4u': __memo(() => import('./chunks/remote-1j6td4u.js'))
 	},
 	routes: [
 		{
